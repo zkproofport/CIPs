@@ -58,7 +58,7 @@ A linked implementation demonstrating the specification. It is informative rathe
 
 ## Reference deployment
 
-A deployed verifier recorded for reproducibility and interoperability. A reference deployment is not a security audit and does not by itself establish production readiness.
+A deployed verifier recorded for reproducibility and interoperability.
 
 ## Conforming implementation
 
@@ -66,8 +66,6 @@ An independent implementation that proves the statement and preserves the public
 
 ## Security review
 
-A separately recorded assessment state: `None`, `Internal`, or `External`. `External` requires evidence. Specification lifecycle status does not imply a particular review state.
+A separately recorded assessment state: `None`, `Internal`, or `External`. See [CIP-0](../CIPS/cip-0.md) for status definitions.
 
-## Draft circuit and production integration
-
-A Draft or experimental circuit may demonstrate a predicate without resolving a production credential's issuer, schema, authenticity, freshness, or revocation model. A verifier deployment demonstrates proof verification only; it does not complete the credential integration.
+Specification lifecycle, implementation maturity, deployment status, and security review are tracked independently.

@@ -10,9 +10,7 @@ CIPs are open technical RFCs for privacy-preserving credential circuits. Contrib
 4. Copy [`cip-template.md`](cip-template.md) and submit the specification as a pull request under `CIPS/`.
 5. A reference implementation is optional while a proposal is `Draft`.
 6. Moving to `Review` generally requires a reproducible implementation or test vector.
-7. Moving to `Final` requires stable normative semantics; it does not require or imply an external audit.
-
-Executable Noir, Solidity, deployment scripts, and application code belong in their implementation repositories rather than this specification repository.
+7. Moving to `Final` requires stable normative semantics.
 
 ## Review checklist
 
@@ -27,8 +25,7 @@ Executable Noir, Solidity, deployment scripts, and application code belong in th
 - [ ] Reference implementation is pinned when available
 - [ ] Deployment information is verified against deployment records
 - [ ] Security-review status is explicit
-- [ ] Product-specific dependencies are non-normative
-- [ ] Conformance does not require a particular app, SDK, relay, or hosted service
+- [ ] Conformance requirements are implementation-independent
 
 ## Status changes
 
@@ -43,7 +40,7 @@ When proposing a status change, explain:
 
 ## Style
 
-Use neutral technical language. Prefer `reference implementation`, `trust assumption`, `known limitation`, and `reference deployment`. Avoid claims of official status, broad adoption, complete anonymity, production readiness, or external audit without direct evidence.
+Use neutral technical language. Prefer `reference implementation`, `trust assumption`, `known limitation`, and `reference deployment`. Describe maturity and security-review status factually.
 
 ## License
 

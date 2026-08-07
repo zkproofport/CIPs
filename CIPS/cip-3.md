@@ -31,7 +31,7 @@ CIP-3 specifies a proof that a Google Workspace or Microsoft 365 OIDC ID token c
 
 ## Motivation
 
-An application may need organization-membership evidence without collecting a person's email address or full OIDC token. This CIP defines the proof semantics independently of sign-in UI, transport, SDK, and application-specific access policy.
+An application may need organization-membership evidence without collecting a person's email address or full OIDC token. This specification defines the predicate and its verification semantics.
 
 ## Scope
 
@@ -121,7 +121,7 @@ The current circuit does not validate `iss`, `aud`, `exp`, `iat`, `nonce`, or a 
 
 ## Conformance
 
-A conforming implementation MUST preserve the private email and token semantics, exact public-domain predicate, provider-specific verification claim, and nullifier derivation. A deployment MUST separately define trusted provider keys. The linked Noir circuit is informative and non-normative.
+A conforming implementation MUST preserve the private email and token semantics, exact public-domain predicate, provider-specific verification claim, and nullifier derivation. A deployment MUST separately define trusted provider keys.
 
 ## Reference Implementation
 
@@ -142,8 +142,6 @@ The generated EVM verifier exposes `verify(bytes proof, bytes32[] publicInputs) 
 | Ethereum Sepolia | 11155111 | `0x07121eb50b2ebe1675e7cb96c84b580a3ff6589e` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployOidcDomainAttestation.s.sol/11155111/run-latest.json) |
 | Base Sepolia | 84532 | `0x27afdea349f247cf698f97fdfab59e1bf8bd0550` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployOidcDomainAttestation.s.sol/84532/run-latest.json) |
 | Base Mainnet | 8453 | `0x9677ba46ad226ce8b3c4517d9c0143e4d458beae` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployOidcDomainAttestation.s.sol/8453/run-latest.json) |
-
-Reference deployments are provided for reproducibility and interoperability. Deployment does not imply an external security audit.
 
 ## Test Vectors
 
@@ -166,7 +164,7 @@ The reference directory includes input-generation and provider test scripts. No 
 
 ## Security Review
 
-`Internal`. No external audit or formal verification is documented for the ZKProofport adaptation. Attribution to prior work does not imply that this circuit was externally audited.
+`Internal`. No external audit or formal verification is documented for the ZKProofport adaptation.
 
 ## Attribution
 

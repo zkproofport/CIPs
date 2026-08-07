@@ -4,7 +4,9 @@ Circuit Improvement Proposals (CIPs) are open specifications for privacy-preserv
 
 Each CIP defines what is proven, what remains private, the credential or trust source being relied upon, nullifier semantics, the verifier interface, and relevant security assumptions. Reference implementations are maintained separately in the [`zkproofport/circuits`](https://github.com/zkproofport/circuits) repository.
 
-A CIP does not require the ZKProofport mobile application, SDK, hosted infrastructure, or any specific prover implementation. CIPs are project-level open RFCs inspired by proposal processes such as EIPs; they are not Ethereum standards or EIPs.
+Each CIP defines proof semantics independently of a particular application or integration.
+
+CIPs are project-level RFCs inspired by the EIP process; they are not EIPs.
 
 ## What are CIPs?
 
@@ -47,7 +49,7 @@ EVM verifier
 Any compatible application
 ```
 
-The CIPs repository contains specifications. The [`circuits`](https://github.com/zkproofport/circuits) repository contains Noir source, shared libraries, tests, generated Solidity verifiers, scripts, and deployment records. Executable code is not duplicated here.
+The CIPs repository contains specifications. The [`circuits`](https://github.com/zkproofport/circuits) repository contains Noir source, shared libraries, tests, generated Solidity verifiers, scripts, and deployment records.
 
 ## CIP lifecycle
 
@@ -62,7 +64,7 @@ Draft → Review → Final → Deprecated
 | **Final** | Normative semantics are stable and no major backwards-incompatible changes are expected. |
 | **Deprecated** | The CIP has been superseded or is no longer recommended for new implementations. |
 
-Specification status is separate from implementation status, deployment status, and security review. `Final` does not automatically mean audited, deployed to mainnet, included in an SDK, or supported by a hosted service. See [CIP-0](CIPS/cip-0.md) for the full process.
+Specification lifecycle status is tracked independently from implementation, deployment, and security-review status. See [CIP-0](CIPS/cip-0.md) for the full process.
 
 ## Current proposals
 
@@ -90,9 +92,9 @@ Shared guidance is available in:
 - [Design principles](docs/design-principles.md)
 - [Terminology](docs/terminology.md)
 
-## Related software — non-normative
+## Related software
 
-ZKProofport maintains [mobile proving](https://github.com/zkproofport/proofport-app) and [SDK](https://github.com/zkproofport/proofport-app-sdk) software that consumes several CIP reference circuits. These integrations are examples built on top of the specifications and are not required for CIP compatibility.
+ZKProofport maintains [mobile proving](https://github.com/zkproofport/proofport-app) and [SDK](https://github.com/zkproofport/proofport-app-sdk) software that consumes several CIP reference circuits.
 
 ## License
 

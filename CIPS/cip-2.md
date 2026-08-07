@@ -31,7 +31,7 @@ CIP-2 specifies a proof that a private Coinbase-attested country code is include
 
 ## Motivation
 
-Applications sometimes apply geographic eligibility rules but do not need the user's exact country. This CIP defines an inclusion or exclusion predicate over a Coinbase country attestation without requiring a specific SDK or application.
+Applications sometimes apply geographic eligibility rules but do not need the user's exact country. This specification defines an inclusion or exclusion predicate over a Coinbase country attestation.
 
 ## Scope
 
@@ -111,7 +111,7 @@ The circuit does not prove transaction inclusion, canonical chain state, attesta
 
 ## Conformance
 
-A conforming implementation MUST preserve the private country semantics, public policy-list and mode semantics, and CIP-1 ownership and nullifier rules. It MUST NOT reveal the actual country as a public input. The linked Noir circuit is informative and non-normative.
+A conforming implementation MUST preserve the private country semantics, public policy-list and mode semantics, and CIP-1 ownership and nullifier rules. It MUST NOT reveal the actual country as a public input.
 
 ## Reference Implementation
 
@@ -130,8 +130,6 @@ The generated EVM verifier exposes `verify(bytes proof, bytes32[] publicInputs) 
 | Ethereum Sepolia | 11155111 | `0x6646d970499bbed728636823a5a7e551e811b414` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployCoinbaseCountryAttestation.s.sol/11155111/run-latest.json) |
 | Base Sepolia | 84532 | `0xdee363585926c3c28327efd1edd01cf4559738cf` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployCoinbaseCountryAttestation.s.sol/84532/run-latest.json) |
 | Base Mainnet | 8453 | `0xf3d5a09d2c85b28c52ef2905c1be3a852b609d0c` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployCoinbaseCountryAttestation.s.sol/8453/run-latest.json) |
-
-Reference deployments are provided for reproducibility and interoperability. Deployment does not imply an external security audit.
 
 ## Test Vectors
 

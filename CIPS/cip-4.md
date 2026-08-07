@@ -26,7 +26,7 @@ requires: []
 
 ## Abstract
 
-CIP-4 is a Draft profile for proving control of an address named by a GIWA/Dojang-style Verified Address attestation without revealing the credential-linked address or raw attestation transaction. The current reference is a GIWA Sepolia PoC that uses a test `MockGiwaAttester`; it is not an official production Dojang integration.
+CIP-4 is a Draft profile for proving control of an address named by a GIWA/Dojang-style Verified Address attestation without revealing the credential-linked address or raw attestation transaction. The current reference profile targets GIWA Sepolia using `MockGiwaAttester`. Production Dojang parameters are not yet defined by this Draft.
 
 ## Motivation
 
@@ -44,13 +44,10 @@ The current testnet profile defines:
 
 ## Non-goals
 
-This Draft does not claim:
+This Draft does not define:
 
-- official GIWA mainnet support;
-- official production Dojang issuer or schema integration;
-- stable mainnet EAS or issuance parameters;
-- proof of EAS record inclusion, freshness, or revocation; or
-- endorsement by GIWA, Dojang, Upbit, or Dunamu.
+- production Dojang issuer, schema, EAS, or issuance parameters; or
+- proof of EAS record inclusion, freshness, or revocation.
 
 ## Credential Source
 
@@ -62,7 +59,7 @@ The circuit proves properties of the signed transaction sent to the mock contrac
 
 ### Future production profile
 
-A future profile is expected to bind the predicate to official Dojang production parameters. Those parameters are not normative in this Draft.
+A future profile is expected to bind the predicate to the production Dojang parameters listed under [Open Production Dependencies](#open-production-dependencies).
 
 ## Trust Model
 
@@ -74,7 +71,7 @@ The current verifier trusts:
 4. secp256k1 ECDSA, Keccak-256, and UltraHonk soundness; and
 5. application policy for chain inclusion, freshness, and duplicate detection.
 
-The current circuit does not establish that a signer root, schema, or attestation was issued under official Dojang production policy.
+The current trust model is limited to the test signer root and mock attester defined above; production issuer and schema parameters remain unresolved.
 
 ## Statement / Predicate
 
@@ -122,7 +119,7 @@ Stable duplicate detection requires the relevant signal and scope to remain stab
 
 ## Freshness and Revocation
 
-The current proof validates a signed transaction but not its inclusion, finality, EAS UID, expiration, or revocation state. A production profile must define how official Dojang freshness and revocation semantics are bound to proof verification.
+The current proof validates a signed transaction but not its inclusion, finality, EAS UID, expiration, or revocation state. A production profile must define how Dojang freshness and revocation semantics are bound to proof verification.
 
 ## Verification Logic
 
@@ -134,7 +131,7 @@ The current proof validates a signed transaction but not its inclusion, finality
 
 ## Conformance
 
-A conforming implementation of the current testnet profile MUST prove the statement above and preserve its public/private input semantics. It MUST identify itself as a PoC or testnet profile and MUST NOT claim official production Dojang compatibility. The linked circuit is informative and non-normative.
+A conforming implementation of the current testnet profile MUST prove the statement above and preserve its public/private input and nullifier semantics.
 
 ## Reference Implementation
 
@@ -152,11 +149,9 @@ The generated EVM verifier exposes `verify(bytes proof, bytes32[] publicInputs) 
 |---|---:|---|---|
 | GIWA Sepolia | 91342 | `0xeb9eb5452790cfe549ff83ceb3dbe1c432231492` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployGiwaAttestation.s.sol/91342/run-latest.json) |
 
-This is a PoC reference deployment. It does not imply production Dojang integration or an external security audit.
-
 ## Open Production Dependencies
 
-Stabilizing a production profile depends on official values and semantics for:
+Stabilizing a production profile depends on production values and semantics for:
 
 - the production EAS contract or registry;
 - issuer and attester addresses or authorization mechanism;
@@ -165,8 +160,6 @@ Stabilizing a production profile depends on official values and semantics for:
 - expiration, revocation, and freshness policy; and
 - any chain or wallet integration requirements that affect the statement.
 
-These are explicit upstream dependencies of the Draft specification rather than claims about the current PoC.
-
 ## Test Vectors
 
 The reference repository contains GIWA PoC input-generation and on-chain verification scripts. No standalone CIP conformance vector is currently published.
@@ -174,7 +167,6 @@ The reference repository contains GIWA PoC input-generation and on-chain verific
 ## Security Considerations
 
 - The test signer root and mock attester are application-controlled trust anchors.
-- A valid PoC proof does not demonstrate official Dojang issuance.
 - Signed-transaction validation does not establish chain inclusion or current EAS state.
 - Reusing a signal and scope creates a linkable nullifier within that context.
 

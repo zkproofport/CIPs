@@ -46,14 +46,12 @@ All three use `keccak256(keccak256(ci) || scope)` as the public nullifier.
 
 ## Non-goals
 
-This Draft does not specify or claim:
+This Draft does not specify:
 
 - full validation of the Korean Mobile ID protocol;
 - canonical issuer-signature or HS256 validation;
-- government or credential-provider approval;
 - credential freshness or revocation handling;
-- exact age from month and day; or
-- production readiness.
+- exact age from month and day.
 
 ## Credential Source
 
@@ -156,9 +154,7 @@ The current reference circuits do not validate an issuer signature, session inte
 
 ## Conformance
 
-A conforming implementation MUST identify the predicate profile it implements and preserve that profile's public/private input and nullifier semantics. Until credential authenticity is standardized, implementations MUST describe themselves as experimental and MUST NOT claim full Korean Mobile ID validation.
-
-The linked Noir circuits are informative and non-normative.
+A conforming implementation MUST preserve the selected predicate's public/private input and nullifier semantics. Credential-authentication semantics remain outside the current Draft.
 
 ## Reference Implementation
 
@@ -181,8 +177,6 @@ Each generated EVM verifier exposes `verify(bytes proof, bytes32[] publicInputs)
 | Age | Base Sepolia | 84532 | `0xcff90ff8ceadc98f625300dc976ed85a3aa943ba` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployMdlKrAge.s.sol/84532/run-latest.json) |
 | Region | Base Sepolia | 84532 | `0x435f0448f02f5df9659d460181116bcaf37e518e` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployMdlKrRegion.s.sol/84532/run-latest.json) |
 
-These are experimental reference deployments. They demonstrate proof verification only and do not resolve credential authenticity or imply an external security audit.
-
 ## Test Vectors
 
 No standalone CIP conformance vectors are currently published.
@@ -190,8 +184,6 @@ No standalone CIP conformance vectors are currently published.
 ## Open Question: Credential Authenticity
 
 Current reference circuits implement selective-disclosure predicates over Mobile ID-derived claims. The canonical method for validating issuer authenticity and binding those claims to the underlying Mobile ID credential is still under discussion with the credential provider. This CIP remains Draft until the trust anchor is resolved.
-
-A verifier deployment demonstrates proof verification only; it does not authenticate the source claims or validate the complete Mobile ID protocol.
 
 ## Security Considerations
 

@@ -30,7 +30,7 @@ State the credential, predicate, public result, and primary privacy property.
 
 ## Motivation
 
-Explain why the predicate is useful without depending on a particular product integration.
+Explain why the predicate is useful.
 
 ## Scope
 
@@ -74,7 +74,7 @@ Describe what the circuit enforces and what remains an application or credential
 
 ## Verification Logic
 
-Summarize the normative verification steps. Do not copy executable circuit source into this repository.
+Summarize the normative verification steps.
 
 ## Conformance
 
@@ -88,15 +88,13 @@ A conforming implementation MUST prove the statement and preserve the public/pri
 
 ## Verifier Interface
 
-Describe proof encoding, public-input ordering, and the verifier call independently of a particular SDK.
+Describe proof encoding, public-input ordering, and the verifier call.
 
 ## Reference Deployments
 
 | Network | Chain ID | Verifier | Source |
 |---|---:|---|---|
 | <network> | <chain ID> | `<address>` | <deployment record> |
-
-Reference deployments are provided for reproducibility and interoperability. Deployment does not imply an external security audit.
 
 ## Test Vectors
 
@@ -117,10 +115,6 @@ State `None`, `Internal`, or `External`. Link evidence for an external review.
 ## Attribution
 
 Credit prior work and implementation contributors where supported by repository history.
-
-## Non-normative Integrations
-
-Optional. A product or SDK may be listed as one consumer, but it MUST NOT define CIP compatibility.
 
 ## License
 

@@ -32,7 +32,7 @@ The current construction validates a signed EIP-1559 transaction and its calldat
 
 ## Motivation
 
-Applications may need to condition access or participation on a Coinbase KYC-backed account without receiving the credential-linked address or raw attestation transaction. This specification defines that predicate independently of any app, SDK, prover, or nullifier registry.
+Applications may need to condition access or participation on a Coinbase KYC-backed account without receiving the credential-linked address or raw attestation transaction. This specification defines the predicate and its verification semantics.
 
 ## Scope
 
@@ -51,8 +51,7 @@ This CIP does not:
 - define Coinbase's issuance policy;
 - prove transaction inclusion, finality, attestation freshness, or revocation state;
 - prescribe application-level nullifier storage;
-- establish one-natural-person uniqueness; or
-- require ZKProofport software.
+- establish one-natural-person uniqueness.
 
 ## Credential Source
 
@@ -115,7 +114,7 @@ nullifier   = keccak256(user_secret || scope)
 
 Because `signal_hash` is part of the derivation, the same address and scope can produce different nullifiers when the signal changes. An application that expects stable duplicate detection for an event MUST keep the relevant signal and scope stable or define an additional policy outside this CIP.
 
-The consuming application decides how previously seen nullifiers are tracked or rejected. Possible implementations include an on-chain mapping, off-chain database, accumulator, or another application-specific registry. `ZKProofportNullifierRegistry` is not normative.
+The consuming application decides how previously seen nullifiers are tracked or rejected. Possible implementations include an on-chain mapping, off-chain database, accumulator, or another application-specific registry. No storage mechanism is specified by this CIP.
 
 ## Freshness and Revocation
 
@@ -132,7 +131,7 @@ The user signature binds the proof to `signal_hash`, but the circuit does not pr
 
 ## Conformance
 
-A conforming implementation MUST prove the statement above and preserve the public/private input and nullifier semantics defined by this CIP. The linked Noir circuit is a reference implementation and is not normative. Conformance does not require the ZKProofport app, SDK, relay, or hosted infrastructure.
+A conforming implementation MUST prove the statement above and preserve the public/private input and nullifier semantics defined by this CIP.
 
 ## Reference Implementation
 
@@ -160,8 +159,6 @@ For the pinned Noir ABI, semantic public inputs are flattened in declaration ord
 | Ethereum Sepolia | 11155111 | `0xcbc8e63ff92659e8b44cff117d33005bb669a018` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployCoinbaseAttestation.s.sol/11155111/run-latest.json) |
 | Base Sepolia | 84532 | `0x0036b61dbfab8f3cfeef77dd5d45f7efbfe2035c` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployCoinbaseAttestation.s.sol/84532/run-latest.json) |
 | Base Mainnet | 8453 | `0xf7ded73e7a7fc8fb030c35c5a88d40abe6865382` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployCoinbaseAttestation.s.sol/8453/run-latest.json) |
-
-Reference deployments are provided for reproducibility and interoperability. Deployment does not imply an external security audit.
 
 ## Test Vectors
 

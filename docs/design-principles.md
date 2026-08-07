@@ -16,7 +16,7 @@ Nullifier storage is normally an application decision. An on-chain mapping, off-
 
 ## Implementation independence
 
-A CIP must be implementable without a specific SDK, mobile application, relay, prover service, or hosted verifier. Reference implementations demonstrate one construction; they do not define product dependencies.
+Reference implementations and application integrations should remain non-normative unless explicitly required by the specification.
 
 ## Verifier interoperability
 
@@ -24,7 +24,7 @@ The statement, public-input ordering, proof system, and verifier interface shoul
 
 ## Reproducibility
 
-Reference source and deployment records should be pinned to a commit or release. Deployment addresses must be traceable to source-controlled artifacts. A reference deployment is evidence of reproducible verification, not evidence of a security audit.
+Reference source and deployment records should be pinned to a commit or release. Deployment addresses must be traceable to source-controlled artifacts.
 
 ## Honest boundaries
 
