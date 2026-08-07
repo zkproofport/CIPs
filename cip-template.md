@@ -1,86 +1,127 @@
 ---
 cip: <CIP number>
 title: <CIP title>
-author: <name (@github)>
+authors:
+  - <name or handle>
+maintainer: <optional maintainer>
 status: Draft
-category: <Identity | Credit | Qualification | Social | Agent | Meta>
-circuit-language: <Noir | Circom | other>
-data-source: <e.g., EAS, Plaid, GitHub API>
+category: <Identity | Qualification | Financial | Social | Agent | Meta>
 created: <YYYY-MM-DD>
-requires: <CIP number(s), optional>
+
+credential-source: <credential or trust source>
+circuit-language: <Noir | Circom | other | N/A>
+proof-system: <proof system or N/A>
+
+implementation-status: <None | Prototype | Experimental | PoC | Reference>
+security-review: <None | Internal | External>
+
+reference-implementation:
+  repository: <repository URL or TODO>
+  path: <path or TODO>
+  revision: <commit SHA or release tag or TODO>
+requires: []
 ---
+
+# CIP-N: Title
 
 ## Abstract
 
-A short (~200 word) description of the circuit and what it proves.
+State the credential, predicate, public result, and primary privacy property.
 
 ## Motivation
 
-Why does this circuit need to exist? What problem does it solve? What use cases does it enable?
+Explain why the predicate is useful without depending on a particular product integration.
 
-## Circuit Specification
+## Scope
 
-### Public Inputs
+Define what this proposal specifies.
 
-| Index | Field | Type | Description |
-|-------|-------|------|-------------|
-| 0 | `signal_hash` | `[u8; 32]` | Anti-replay challenge from the dApp |
-| ... | ... | ... | ... |
+## Non-goals
 
-### Private Inputs
+List closely related properties that the proposal does not prove or standardize.
 
-| Field | Type | Description |
-|-------|------|-------------|
-| ... | ... | ... |
+## Credential Source
 
-### Nullifier
+Identify the credential format, issuer or provider, and relevant protocol or contract.
 
-- **Derivation**: Describe how the nullifier is computed
-- **Scope**: What scope is used for sybil resistance
+## Trust Model
 
-### Constraint Count
+State every external entity, key, root, contract parameter, and cryptographic assumption the verifier must trust.
 
-- Estimated constraint count: `<number>`
+## Statement / Predicate
 
-### Logic Overview
+Define the exact statement a valid proof establishes.
 
-Describe the circuit's verification steps at a high level.
+## Public Inputs
 
-## Verification
+| Field | Type | Semantics |
+|---|---|---|
+| `example` | `Field` | Replace with the actual public input. |
 
-### On-Chain Verifiers
+## Private Inputs
 
-| Chain | Address | Status |
-|-------|---------|--------|
-| Base Sepolia | `0x...` | Deployed |
+| Field | Type | Semantics |
+|---|---|---|
+| `example` | `Field` | Replace with the actual private input. |
 
-### Off-Chain Verification
+## Nullifier and Domain Separation
 
-Describe how off-chain verification works (e.g., `@aztec/bb.js`).
+Specify the exact derivation, the role of scope or context, linkability across scopes, and any conditions required for duplicate detection. The consuming application decides how previously seen nullifiers are tracked or rejected unless storage is cryptographically required by the proposal.
 
-### SDK Integration
+## Freshness and Revocation
 
-```typescript
-// Example SDK usage
-const result = await sdk.verifyOnChain('circuit_name', proof, publicInputs, provider);
-```
+Describe what the circuit enforces and what remains an application or credential-source responsibility.
 
-## Security & Privacy
+## Verification Logic
 
-### Privacy Guarantees
+Summarize the normative verification steps. Do not copy executable circuit source into this repository.
 
-What is hidden from the verifier?
+## Conformance
 
-### Security Assumptions
+A conforming implementation MUST prove the statement and preserve the public/private input semantics defined by this CIP. A linked reference circuit is informative and is not normative unless explicitly stated otherwise.
 
-What trust assumptions does this circuit make?
+## Reference Implementation
 
-### Audit Status
+- **Repository:** <pinned repository URL>
+- **Path:** <circuit path>
+- **Revision:** <commit SHA or release tag>
 
-- [ ] Internal review
-- [ ] External audit
-- [ ] Formal verification
+## Verifier Interface
+
+Describe proof encoding, public-input ordering, and the verifier call independently of a particular SDK.
+
+## Reference Deployments
+
+| Network | Chain ID | Verifier | Source |
+|---|---:|---|---|
+| <network> | <chain ID> | `<address>` | <deployment record> |
+
+Reference deployments are provided for reproducibility and interoperability. Deployment does not imply an external security audit.
+
+## Test Vectors
+
+Link reproducible vectors or state that none are published.
+
+## Security Considerations
+
+Describe cryptographic, issuer, verifier-policy, replay, linkability, and input-validation risks.
+
+## Known Limitations
+
+List unsupported formats, unresolved trust anchors, missing freshness or revocation checks, and other boundaries.
+
+## Security Review
+
+State `None`, `Internal`, or `External`. Link evidence for an external review.
+
+## Attribution
+
+Credit prior work and implementation contributors where supported by repository history.
+
+## Non-normative Integrations
+
+Optional. A product or SDK may be listed as one consumer, but it MUST NOT define CIP compatibility.
 
 ## License
 
-Copyright and related rights waived via [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+Copyright and related rights are waived via [CC0](https://creativecommons.org/publicdomain/zero/1.0/).

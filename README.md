@@ -1,58 +1,98 @@
-# ZKProofport Circuit Improvement Proposals (CIPs)
+# Circuit Improvement Proposals (CIPs)
 
-**CIPs** define circuit standards for zero-knowledge proofs within the ZKProofport ecosystem, just as [EIPs](https://eips.ethereum.org/) standardize Ethereum itself.
+Circuit Improvement Proposals (CIPs) are open specifications for privacy-preserving credential proofs on Ethereum and EVM-compatible networks.
 
-Anyone can propose a circuit. Once reviewed and accepted, it becomes part of the ZKProofport circuit registry and is available to all dApps and agents via the SDK.
+Each CIP defines what is proven, what remains private, the credential or trust source being relied upon, nullifier semantics, the verifier interface, and relevant security assumptions. Reference implementations are maintained separately in the [`zkproofport/circuits`](https://github.com/zkproofport/circuits) repository.
 
-## What is a CIP?
+A CIP does not require the ZKProofport mobile application, SDK, hosted infrastructure, or any specific prover implementation. CIPs are project-level open RFCs inspired by proposal processes such as EIPs; they are not Ethereum standards or EIPs.
 
-A CIP is a design document describing a new ZK proof circuit for the ZKProofport infrastructure. Each CIP specifies:
+## What are CIPs?
 
-- **What** is being proved (e.g., KYC status, country, asset ownership)
-- **How** it is proved (circuit logic, public/private inputs, constraints)
-- **Where** it is verified (on-chain verifier addresses, supported chains)
-- **Security & privacy** guarantees
+A CIP specifies the semantics of a credential proof independently of any one implementation. A technical reviewer should be able to determine:
 
-## CIP Process
+- the credential source and trust anchor;
+- the exact statement or predicate;
+- public and private inputs;
+- nullifier, scope, and linkability behavior;
+- freshness and revocation assumptions;
+- the verification interface and conformance requirements;
+- known limitations and security-review status; and
+- a pinned reference implementation when one exists.
 
+## Design goals
+
+- selective disclosure and minimal public information;
+- explicit trust assumptions and limitations;
+- scope and domain separation;
+- privacy-preserving duplicate detection where applicable;
+- implementation independence and verifier interoperability;
+- reproducible implementations and deployments; and
+- credential-source neutrality where the underlying statement permits it.
+
+A CIP should enable an independent implementer to understand exactly what is proven, what remains private, which external entities or cryptographic assumptions are trusted, and how a compatible proof can be verified.
+
+## Specification vs. implementation
+
+```text
+Credential source
+      ↓
+CIP specification
+      ↓
+Reference Noir circuit
+      ↓
+ZK proof
+      ↓
+EVM verifier
+      ↓
+Any compatible application
 ```
-Draft → Review → Final → (Deprecated)
+
+The CIPs repository contains specifications. The [`circuits`](https://github.com/zkproofport/circuits) repository contains Noir source, shared libraries, tests, generated Solidity verifiers, scripts, and deployment records. Executable code is not duplicated here.
+
+## CIP lifecycle
+
+```text
+Draft → Review → Final → Deprecated
 ```
 
 | Status | Meaning |
-|--------|---------|
-| **Draft** | Initial proposal, open for feedback |
-| **Review** | Reviewed by core team, circuit implemented and under audit |
-| **Final** | Audited, deployed, and available in the circuit registry |
-| **Deprecated** | Superseded or no longer maintained |
+|---|---|
+| **Draft** | The specification is changing, important trust-model questions remain, or the implementation is incomplete or experimental. |
+| **Review** | The specification is sufficiently complete for public review and has a reproducible implementation or test vector. Normative semantics may still change. |
+| **Final** | Normative semantics are stable and no major backwards-incompatible changes are expected. |
+| **Deprecated** | The CIP has been superseded or is no longer recommended for new implementations. |
 
-See [CIP-0](CIPS/cip-0.md) for the full process definition.
+Specification status is separate from implementation status, deployment status, and security review. `Final` does not automatically mean audited, deployed to mainnet, included in an SDK, or supported by a hosted service. See [CIP-0](CIPS/cip-0.md) for the full process.
 
-## Categories
+## Current proposals
 
-| Category | Description |
-|----------|-------------|
-| **Identity** | Prove who you are without revealing personal data |
-| **Credit** | Prove financial standing without revealing balances |
-| **Qualification** | Prove credentials, affiliations, or achievements |
-| **Social** | Prove social reputation or relationships |
-| **Agent** | Enable AI agent identity and capabilities |
-| **Meta** | Improvements to the CIP process itself |
+| CIP | Title | Status | Implementation | Security review | Reference verification |
+|---|---|---|---|---|---|
+| [CIP-0](CIPS/cip-0.md) | CIP Process | Final | — | None | — |
+| [CIP-1](CIPS/cip-1.md) | Coinbase KYC Attestation | Review | Reference | Internal | Ethereum Sepolia, Base Sepolia, Base Mainnet |
+| [CIP-2](CIPS/cip-2.md) | Coinbase Country Predicate | Review | Reference | Internal | Ethereum Sepolia, Base Sepolia, Base Mainnet |
+| [CIP-3](CIPS/cip-3.md) | OIDC Domain Attestation | Review | Reference | Internal | Ethereum Sepolia, Base Sepolia, Base Mainnet |
+| [CIP-4](CIPS/cip-4.md) | GIWA Dojang Verified Address Proof | Draft | PoC | None | GIWA Sepolia |
+| [CIP-5](CIPS/cip-5.md) | Korean Mobile ID Selective Disclosure Profile | Draft | Experimental | None | Base Sepolia |
 
-## Current CIPs
+## Reference implementations
 
-| CIP | Title | Category | Status |
-|-----|-------|----------|--------|
-| [CIP-0](CIPS/cip-0.md) | CIP Process | Meta | Final |
-| [CIP-1](CIPS/cip-1.md) | Coinbase KYC Attestation | Identity | Review |
-| [CIP-2](CIPS/cip-2.md) | Coinbase Country Attestation | Identity | Review |
-| [CIP-3](CIPS/cip-3.md) | OIDC Domain Attestation | Qualification | Review |
+The current reference revision is [`28bbc303e04b732eb612d419b44dfd39d8a38a9a`](https://github.com/zkproofport/circuits/tree/28bbc303e04b732eb612d419b44dfd39d8a38a9a). Each CIP pins its own implementation path and deployment records.
 
-## Contributing
+Reference implementations are informative rather than normative unless a CIP explicitly states otherwise. A conforming implementation may use another language, prover, or verifier as long as it preserves the statement and public/private input semantics defined by the CIP.
 
-1. Read [CIP-0](CIPS/cip-0.md) for the process
-2. Copy [cip-template.md](cip-template.md)
-3. Open a PR with your proposal in the `CIPS/` directory
+## How to contribute
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [CIP-0](CIPS/cip-0.md), and [cip-template.md](cip-template.md). New proposals should begin with a discussion of the credential source, trust assumptions, predicate, privacy goals, and known limitations.
+
+Shared guidance is available in:
+
+- [Design principles](docs/design-principles.md)
+- [Terminology](docs/terminology.md)
+
+## Related software — non-normative
+
+ZKProofport maintains [mobile proving](https://github.com/zkproofport/proofport-app) and [SDK](https://github.com/zkproofport/proofport-app-sdk) software that consumes several CIP reference circuits. These integrations are examples built on top of the specifications and are not required for CIP compatibility.
 
 ## License
 
