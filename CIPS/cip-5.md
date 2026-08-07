@@ -138,13 +138,13 @@ ci_hash   = keccak256(ci)
 nullifier = keccak256(ci_hash || scope)
 ```
 
-If CI is authentic and stable, the same CI and scope produce the same nullifier while different scopes produce different nullifiers. The current circuits do not authenticate CI, so this conditional property MUST NOT be described as guaranteed one-person uniqueness.
+If CI is authentic and stable, the same CI and scope produce the same nullifier while different scopes produce different nullifiers. Because the current circuits do not authenticate CI against a canonical issuer trust anchor, this construction does not establish one-person uniqueness.
 
 The application decides how nullifiers are stored or rejected. No registry contract is normative.
 
 ## Freshness and Revocation
 
-The current reference circuits do not validate an issuer signature, session integrity, credential expiration, revocation, or freshness. Applications cannot treat a proof as a current authentic Mobile ID credential until a profile binds the private claims to an accepted issuer trust anchor and freshness policy.
+The current reference circuits do not validate an issuer signature, session integrity, credential expiration, revocation, or freshness. Issuer authenticity and credential freshness remain external to the current reference circuits and require a profile that binds the private claims to an accepted issuer trust anchor and freshness policy.
 
 ## Verification Logic
 

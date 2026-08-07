@@ -43,7 +43,7 @@ This CIP reuses the ownership, signed-transaction, signer-authorization, and nul
 
 ## Non-goals
 
-This CIP does not prove transaction inclusion, current Coinbase account state, revocation, legal compliance, or suitability of a country policy. It does not reveal or certify the user's exact country to the verifier.
+This CIP does not prove transaction inclusion, current Coinbase account state, or revocation. It does not reveal or certify the user's exact country to the verifier.
 
 ## Credential Source
 
@@ -147,7 +147,6 @@ No standalone conformance vector is currently published.
 - The reference circuit supports at most ten public country codes.
 - It assumes the current Coinbase calldata layout and two-byte country encoding.
 - It does not enforce transaction inclusion, finality, freshness, or revocation.
-- A successful predicate is not by itself a legal or regulatory compliance determination.
 
 ## Security Review
 

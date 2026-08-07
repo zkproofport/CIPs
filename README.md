@@ -81,7 +81,7 @@ Specification lifecycle status is tracked independently from implementation, dep
 
 The current reference revision is [`28bbc303e04b732eb612d419b44dfd39d8a38a9a`](https://github.com/zkproofport/circuits/tree/28bbc303e04b732eb612d419b44dfd39d8a38a9a). Each CIP pins its own implementation path and deployment records.
 
-Reference implementations are informative rather than normative unless a CIP explicitly states otherwise. A conforming implementation may use another language, prover, or verifier as long as it preserves the statement and public/private input semantics defined by the CIP.
+Reference implementations are informative rather than normative unless a CIP explicitly states otherwise. A conforming implementation may use different implementation tooling as long as it preserves the statement, public/private input semantics, and any proof-system or verifier requirements defined by the CIP.
 
 ## How to contribute
 
