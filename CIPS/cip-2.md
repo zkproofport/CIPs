@@ -7,154 +7,115 @@ maintainer: ZKProofport (@zkproofport)
 status: Review
 category: Identity
 created: 2026-02-13
-
-credential-source: Coinbase Verified Country / signed EIP-1559 attestation transaction
+updated: 2026-11-01
+profile-version: 2
+circuit-id: coinbase_country_attestation
+credential-source: Coinbase signed country transaction and signed status observation
 circuit-language: Noir
 proof-system: UltraHonk
-
 implementation-status: Reference
 security-review: Internal
-
 reference-implementation:
   repository: https://github.com/zkproofport/circuits
-  path: coinbase-country-attestation
-  revision: 28bbc303e04b732eb612d419b44dfd39d8a38a9a
-requires:
-  - 1
+  path: coinbase-country-attestation-v2
+  revision: b20a037fa01ca6dd30103f9fba5ce53d9150a47d
+requires: [1]
 ---
 
 # CIP-2: Coinbase Country Predicate
 
 ## Abstract
 
-CIP-2 specifies a proof that a private Coinbase-attested country code is included in or excluded from a public policy list. The credential-linked address, actual country, transaction, user key, and attester signature remain private. The country policy, predicate mode, signer root, challenge, scope, nullifier, and proof validity are public.
+CIP-2 profile 2 proves that the country in a wallet's authorized Coinbase transaction satisfies a public inclusion/exclusion list, and that an accepted signer observed an unrevoked Coinbase country attestation for that wallet and that same country at `attested_at`. The actual country, wallet, transaction and statement remain private witnesses.
 
-## Motivation
+## Motivation and Scope
 
-Applications sometimes apply geographic eligibility rules but do not need the user's exact country. This specification defines an inclusion or exclusion predicate over a Coinbase country attestation.
+This profile applies [CIP-1 profile 2](cip-1.md)'s wallet ownership, request-signature modes, status-statement signers and verifier responsibilities to a country predicate. Its country-specific transaction, statement, public layout and nullifier tag are specified below.
 
-## Scope
+## Credential Source and Trust Model
 
-This CIP reuses the ownership, signed-transaction, signer-authorization, and nullifier model of [CIP-1](cip-1.md), and adds:
+The transaction targets `0x357458739F90461b99789350868CD7CF330Dd7EE` and calls `attestCountry(uint256)`, selector `0x0a225248`. Calldata is `[selector(4)][padding(10)][country(2)][wallet(20)]`; country occupies offsets 14–15 and wallet 16–35.
 
-- extraction of a two-byte country code from `attestCountry(uint256)` calldata;
-- a public list of up to ten ISO 3166-1 alpha-2 codes; and
-- public inclusion or exclusion semantics.
-
-## Non-goals
-
-This CIP does not prove transaction inclusion, current Coinbase account state, or revocation. It does not reveal or certify the user's exact country to the verifier.
-
-## Credential Source
-
-The reference profile uses a Coinbase Verified Country attestation encoded as an EIP-1559 transaction sent to `0x357458739F90461b99789350868CD7CF330Dd7EE`. The calldata selector is `0x0a225248` for `attestCountry(uint256)`. The reference encoding places the two country bytes at calldata offsets 14 and 15 and the subject address at offsets 16 through 35.
-
-## Trust Model
-
-The trust model is CIP-1's, with two additions:
-
-1. Coinbase's attested country value is assumed to represent the issuer's verified country claim; and
-2. the verifier application is responsible for constructing the public ISO 3166-1 policy list and choosing inclusion or exclusion mode correctly.
-
-The public signer root remains an application-selected trust anchor.
+The status statement names Coinbase Verified Country schema `0x1801901fabd0e6189356b4fb52bb0ab855276d84f7ec140839fbd1f6801ca065`. CIP-1's issuer-root and statement-observer trust assumptions apply. Country meaning comes from Coinbase's issuance policy; the circuit compares bytes and does not consult an ISO registry.
 
 ## Statement / Predicate
 
-A valid proof establishes all CIP-1 ownership and signed-transaction conditions, except that the transaction invokes `attestCountry(uint256)`. It additionally establishes that:
+1. Prove CIP-1's wallet ownership, exclusive request-signature modes and authorized transaction signature, using the country selector and calldata above.
+2. Extract the private two-byte country and require the calldata wallet to equal the owned wallet.
+3. Require `1 <= country_list_length <= 10`. Match against the active entries: inclusion requires a match; exclusion requires none.
+4. Verify the [227-byte status statement](../docs/verification-profiles.md#coinbase-status-statements), with this circuit's tag and country schema. Its wallet, time, attester, `revoked = 0`, request digest and scope must match; its final two bytes MUST equal the transaction's country.
+5. Recompute the nullifier below.
 
-1. the private two-byte country code is extracted from the attestation calldata;
-2. the calldata subject equals the privately owned user address;
-3. `country_list_length` is between 1 and 10; and
-4. the country is in the active public list when `is_included` is `true`, or absent from it when `is_included` is `false`.
-
-The proof does not disclose which country matched an inclusion list or which non-listed country satisfied an exclusion predicate.
+Binding the country prevents combining an old country's transaction with an observation for a different, newly issued country. The statement signer associates the UID with the observed credential.
 
 ## Public Inputs
 
-| Field | Type | Semantics |
-|---|---|---|
-| `signal_hash` | `[u8; 32]` | Application challenge signed by the prover |
-| `signer_list_merkle_root` | `[u8; 32]` | Root of the verifier-approved signer set |
-| `country_list` | `[[u8; 2]; 10]` | Public ISO 3166-1 alpha-2 policy entries, zero-padded |
-| `country_list_length` | `u32` | Active entry count, from 1 through 10 |
-| `is_included` | `bool` | `true` for inclusion, `false` for exclusion |
-| `scope` | `[u8; 32]` | Application-defined domain |
-| `nullifier` | `[u8; 32]` | Scoped pseudonymous value |
+Reference ABI: **215 field elements**, in this order.
+
+| Offset | Field | Type | Meaning |
+|---:|---|---|---|
+| 0 | `signal_hash` | `[u8; 32]` | EIP-191 challenge, or zero in action mode |
+| 32 | `domain_separator` | `[u8; 32]` | EIP-712 domain, or zero |
+| 64 | `action_hash` | `[u8; 32]` | EIP-712 hashStruct, or zero |
+| 96 | `signer_list_merkle_root` | `[u8; 32]` | Approved Coinbase transaction signers |
+| 128 | `country_list` | `[[u8; 2]; 10]` | Public country policy |
+| 148 | `country_list_length` | `u32` | Active entries, 1–10 |
+| 149 | `is_included` | `bool` | Inclusion if true; exclusion if false |
+| 150 | `scope` | `[u8; 32]` | Application context |
+| 182 | `nullifier` | `[u8; 32]` | Wallet/circuit/scope pseudonym |
+| 214 | `attested_at` | `u64` | Status observation time |
+
+The circuit ignores entries beyond the active length. The reference SDK's country-condition reader additionally requires uppercase ASCII pairs and zero padding; it compares requested and proven lists as sets. These encoding checks belong to the consumer layer; applications select the ISO country codes used in their policy.
 
 ## Private Inputs
 
-Private inputs are the CIP-1 ownership, transaction, signer-key, and Merkle-path values. `raw_transaction` contains the Coinbase country attestation and therefore contains the private country code and credential-linked address.
+The wallet, transaction, signer key and Merkle-path inputs have the types specified in CIP-1. `raw_transaction` contains the country calldata; `client_data` is `[u8; 227]`. The country is derived from the transaction, not a separately trusted input. Statement signer witnesses vary by `standard`, `android`, or `android_factory`, as in the [shared profile](../docs/verification-profiles.md#statement-signer-variants).
 
 ## Nullifier and Domain Separation
 
-CIP-2 uses the CIP-1 formula:
-
 ```text
-user_secret = keccak256(user_address || signal_hash)
-nullifier   = keccak256(user_secret || scope)
+circuit_tag = keccak256(utf8("coinbase_country_attestation"))
+nullifier   = keccak256(keccak256(user_address[20] || circuit_tag[32]) || scope[32])
 ```
 
-The country value and policy list do not enter the nullifier. Duplicate-detection behavior therefore depends on stable `signal_hash` and `scope`, not on which country predicate is requested. Nullifier storage is application-specific and no registry contract is normative.
+Country, policy list, inclusion flag, request and time do not affect the nullifier. CIP-1 and CIP-2 use different tags. Storage is application-specific; [privacy and linkability](../docs/verification-profiles.md#privacy-and-linkability) describes identifier matching.
 
 ## Freshness and Revocation
 
-The circuit does not prove transaction inclusion, canonical chain state, attestation revocation, or whether the country claim remains current. Applications MUST define any required chain-state and policy-refresh checks separately.
+As in CIP-1, credential status is established by an accepted signer's observation at `attested_at`. The verifier MUST enforce freshness; the reference policy is at most 900 seconds old and 300 seconds ahead.
 
-## Verification Logic
+## Verification Logic and Conformance
 
-1. Verify user ownership and the EIP-191 challenge signature.
-2. Verify the EIP-1559 transaction signature and signer Merkle path.
-3. Check the configured attester address and `attestCountry(uint256)` selector.
-4. Extract the private country and subject address.
-5. Evaluate the public inclusion or exclusion list.
-6. Recompute and compare the nullifier.
+The prover MUST satisfy the predicate above. The consumer MUST apply CIP-1's profile, trust-root, scope, request and freshness checks, and compare the proven active country set and inclusion/exclusion flag with its own requested policy. Acceptance requires the proven country policy to match the requested policy. This comparison binds the public list and direction to the application request. The reference SDK performs the comparison when the caller supplies `countryCondition`.
 
-## Conformance
+## Compatibility
 
-A conforming implementation MUST preserve the private country semantics, public policy-list and mode semantics, and CIP-1 ownership and nullifier rules. It MUST NOT reveal the actual country as a public input.
+The [historical profile-1 text](https://github.com/zkproofport/CIPs/blob/446ecec86fd06928aa4f38490218d935fbcdead3/CIPS/cip-2.md) described 150 public inputs and a signal-dependent nullifier. Profile 2 uses 215 inputs and a new nullifier, VK and verifier. The canonical ID remains `coinbase_country_attestation`; its standard package is now `coinbase-country-attestation-v2`. Consumers distinguish v1 from this profile and apply an explicit migration policy to existing nullifier records.
+
+## Profile Scope
+
+The profile supports up to ten two-byte country entries and establishes credential status through a signed observation. The public list discloses the tested policy; the specificity and repetition of queries determine how much can be inferred about the country. CIP-1's wallet identity, observer trust and [privacy semantics](../docs/verification-profiles.md#privacy-and-linkability) also apply.
 
 ## Reference Implementation
 
-- **Repository:** [`zkproofport/circuits`](https://github.com/zkproofport/circuits)
-- **Path:** [`coinbase-country-attestation`](https://github.com/zkproofport/circuits/tree/28bbc303e04b732eb612d419b44dfd39d8a38a9a/coinbase-country-attestation)
-- **Revision:** [`28bbc303e04b732eb612d419b44dfd39d8a38a9a`](https://github.com/zkproofport/circuits/commit/28bbc303e04b732eb612d419b44dfd39d8a38a9a)
-
-## Verifier Interface
-
-The generated EVM verifier exposes `verify(bytes proof, bytes32[] publicInputs) returns (bool)`. For the pinned Noir ABI, fields are flattened in declaration order: `signal_hash`, `signer_list_merkle_root`, `country_list`, `country_list_length`, `is_included`, `scope`, and `nullifier`.
-
-## Reference Deployments
-
-| Network | Chain ID | Verifier | Source |
-|---|---:|---|---|
-| Ethereum Sepolia | 11155111 | `0x6646d970499bbed728636823a5a7e551e811b414` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployCoinbaseCountryAttestation.s.sol/11155111/run-latest.json) |
-| Base Sepolia | 84532 | `0xdee363585926c3c28327efd1edd01cf4559738cf` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployCoinbaseCountryAttestation.s.sol/84532/run-latest.json) |
-| Base Mainnet | 8453 | `0xf3d5a09d2c85b28c52ef2905c1be3a852b609d0c` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployCoinbaseCountryAttestation.s.sol/8453/run-latest.json) |
+- Revision: [b20a037fa01ca6dd30103f9fba5ce53d9150a47d](https://github.com/zkproofport/circuits/tree/b20a037fa01ca6dd30103f9fba5ce53d9150a47d).
+- Circuit: [coinbase-country-attestation-v2/src/main.nr](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/coinbase-country-attestation-v2/src/main.nr).
+- Packages, VK SHA-256 hashes and recorded deployments: [reference deployments](../docs/reference-deployments.md#cip-2).
+- Proof encoding and build versions: [verification profiles](../docs/verification-profiles.md#proof-encoding-and-artifact-identity).
 
 ## Test Vectors
 
-No standalone conformance vector is currently published.
+Country fixtures: [scripts/coinbase-country-attestation-v2/make-fixtures.sh](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/scripts/coinbase-country-attestation-v2/make-fixtures.sh); mutation checks: [scripts/coinbase-country-attestation-v2/mutation-check.sh](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/scripts/coinbase-country-attestation-v2/mutation-check.sh). These include a statement naming a different country.
 
-## Security Considerations
-
-- The public policy list reveals the countries against which the private value is tested.
-- Broad inclusion or exclusion lists can leak more information through repeated queries or adaptive policies.
-- The verifier must reject malformed list lengths and use the public mode consistently with its stated policy.
-- CIP-1 signer-root, transaction-state, replay, and nullifier considerations also apply.
-
-## Known Limitations
-
-- The reference circuit supports at most ten public country codes.
-- It assumes the current Coinbase calldata layout and two-byte country encoding.
-- It does not enforce transaction inclusion, finality, freshness, or revocation.
+The linked sources provide reproducible fixtures and verification cases. Synthetic test anchors are scoped to those fixtures; deployments use the approved anchors for their profile.
 
 ## Security Review
 
-`Internal`. No external audit or formal verification is documented.
+`Internal`. Review status follows the definitions in [CIP-0](cip-0.md#independent-metadata).
 
 ## Attribution
 
-The specification was introduced by `hsy822` and builds on CIP-1. The reference circuit is maintained in `zkproofport/circuits`.
+CIP-2 was introduced by hsy822 and builds on CIP-1. The reference implementation is maintained by ZKProofport.
 
 ## License
 

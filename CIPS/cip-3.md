@@ -7,168 +7,148 @@ maintainer: ZKProofport (@zkproofport)
 status: Review
 category: Qualification
 created: 2026-02-13
-
-credential-source: Google Workspace or Microsoft 365 OIDC ID token
+updated: 2026-11-01
+profile-version: 2
+circuit-id: oidc_domain_attestation
+credential-source: Google Workspace or Microsoft 365 OIDC ID token and signed provider-key observation
 circuit-language: Noir
 proof-system: UltraHonk
-
 implementation-status: Reference
 security-review: Internal
-
 reference-implementation:
   repository: https://github.com/zkproofport/circuits
   path: oidc-domain-attestation
-  revision: 28bbc303e04b732eb612d419b44dfd39d8a38a9a
+  revision: b20a037fa01ca6dd30103f9fba5ce53d9150a47d
 requires: []
-original-work: StealthNote by Saleel, MIT License
 ---
 
 # CIP-3: OIDC Domain Attestation
 
 ## Abstract
 
-CIP-3 specifies a proof that a Google Workspace or Microsoft 365 OIDC ID token contains a verified email whose private address ends in a public organization domain. The proof validates the JWT's RSA-2048 signature against a public modulus, keeps the email and JWT private, and exposes the domain, provider identifier, scope, and nullifier.
+CIP-3 profile 2 proves that a private Google or Microsoft ID token has a verified email ending exactly in the public domain. It verifies the RSA signature, issuer, audience hash, validity window and optional request nonce, together with an accepted signer's observation that the RSA modulus was a published provider key at `now`. The email and token remain private witnesses; domain, provider, modulus, audience hash, nonce mode/binding, time, scope and nullifier are public.
 
-## Motivation
+## Motivation and Scope
 
-An application may need organization-membership evidence without collecting a person's email address or full OIDC token. This specification defines the predicate and its verification semantics.
+Applications can check an organization email domain without receiving the address or token. The reference profile supports Google (`provider = 0`, `email_verified: true`) and Microsoft (`provider = 1`, `xms_edov: true`) using RSA-2048 with partial SHA-256. The predicate establishes email-domain membership; employment and tenant authorization are application policies.
 
-## Scope
+## Credential Source and Trust Model
 
-The current profile covers:
+The credential is a provider-signed OIDC ID token. The verifier trusts the issuer's email claims, the accepted [statement signer variants](../docs/verification-profiles.md#statement-signer-variants) to check the provider's published key list, and its own audience, freshness and request policies. Cryptographic assumptions include RSA-2048, SHA-256, Keccak-256, the selected statement signer's cryptography and UltraHonk.
 
-- Google Workspace (`provider = 0`) using `email_verified: true`;
-- Microsoft 365 (`provider = 1`) using `xms_edov: true`;
-- RSA-2048 JWT signature verification using partial SHA-256;
-- exact email-domain matching; and
-- an email-derived scope-bound nullifier.
-
-## Non-goals
-
-This CIP does not define OIDC login, OAuth client configuration, provider key discovery, organization authorization policy, or employee lifecycle management. The current circuit does not validate all standard JWT claims and does not bind a fresh application challenge.
-
-## Credential Source
-
-The credential is an OIDC `id_token` JWT signed by a Google or Microsoft RSA key. The private token contains an email claim and provider-specific email-verification claim. The public provider value selects which verification claim the circuit requires.
-
-## Trust Model
-
-A verifier trusts:
-
-1. Google or Microsoft to issue accurate email and verification claims;
-2. the application to authorize the public RSA modulus as a current signing key for the selected provider;
-3. the application's interpretation of the public organization domain;
-4. RSA-2048, SHA-256, Keccak-256, and UltraHonk soundness; and
-5. any freshness, audience, issuer, nonce, and key-rotation policy applied outside the current circuit.
-
-The circuit verifies a signature under the supplied modulus. It does not itself prove that the modulus belongs to the selected provider.
+The circuit authenticates a signed provider-key observation, with JWKS retrieval performed by the observer. The reference SDK additionally compares the modulus with live provider JWKS. Application or server provers may see the private token even though the proof does not disclose it.
 
 ## Statement / Predicate
 
-A valid proof establishes that:
-
-1. the private JWT signature verifies under `pubkey_modulus_limbs`;
-2. `provider` is Google (`0`) or Microsoft (`1`);
-3. the token contains `email_verified: true` for Google or `xms_edov: true` for Microsoft;
-4. the private `email` claim ends exactly in `@` followed by the public `domain`; and
-5. `nullifier = keccak256(keccak256(email) || scope)`.
+1. The private JWT RSA signature verifies under `pubkey_modulus_limbs`.
+2. `provider` is 0 or 1 and `nonce_mode` is 0 or 1.
+3. An accepted signer signed the provider-key statement below for the public provider, modulus and `now`.
+4. `iss` is `https://accounts.google.com` or `accounts.google.com` for Google; for Microsoft it has the exact form `https://login.microsoftonline.com/{lowercase tenant GUID}/v2.0`.
+5. The nonempty string `aud` hashes to `aud_hash`, and `iat <= now < exp`.
+6. In mode 1, the token's nonce is the 64-character lowercase hex encoding of `nonce_binding`. In mode 0, `nonce_binding` is zero and no nonce claim is bound.
+7. The provider-specific verification claim is JSON boolean `true`, and the email ends exactly in `@` followed by `domain`.
+8. The nullifier has the derivation below.
 
 ## Public Inputs
 
-| Field | Type | Semantics |
-|---|---|---|
-| `pubkey_modulus_limbs` | `[u128; 18]` | RSA-2048 modulus in the reference limb encoding |
-| `domain` | `BoundedVec<u8, 64>` | Organization domain proven by exact suffix matching |
-| `scope` | `[u8; 32]` | Application-defined domain separator |
-| `nullifier` | `[u8; 32]` | Email-derived scoped pseudonym |
-| `provider` | `u8` | `0` for Google, `1` for Microsoft |
+Reference ABI: **214 field elements**, in this order. The first 148 positions retain v1's layout.
+
+| Offset | Field | Type | Meaning |
+|---:|---|---|---|
+| 0 | `pubkey_modulus_limbs` | `[u128; 18]` | RSA modulus, little-endian 120-bit limbs |
+| 18 | `domain` | `BoundedVec<u8, 64>` | 64 storage fields, then length at 82 |
+| 83 | `scope` | `[u8; 32]` | Application context |
+| 115 | `nullifier` | `[u8; 32]` | Email/scope pseudonym |
+| 147 | `provider` | `u8` | 0 Google; 1 Microsoft |
+| 148 | `aud_hash` | `[u8; 32]` | Keccak-256 of the audience string |
+| 180 | `nonce_mode` | `u8` | 0 unbound; 1 nonce-bound |
+| 181 | `nonce_binding` | `[u8; 32]` | Token nonce bytes, or zero |
+| 213 | `now` | `u64` | Claimed reference time, Unix seconds |
 
 ## Private Inputs
 
-| Field | Type | Semantics |
-|---|---|---|
-| `partial_data` | `BoundedVec<u8, 768>` | JWT `header.payload` suffix used by partial SHA verification |
-| `partial_hash` | `[u32; 8]` | SHA-256 state for the preceding JWT bytes |
-| `full_data_length` | `u32` | Full signed-data length |
-| `base64_decode_offset` | `u32` | Alignment offset for payload decoding |
-| `redc_params_limbs` | `[u128; 18]` | RSA reduction parameters |
-| `signature_limbs` | `[u128; 18]` | JWT RSA signature limbs |
+| Field | Type / role |
+|---|---|
+| `partial_data` | `BoundedVec<u8, 2048>`; header tail and entire base64url payload |
+| `partial_hash` | `[u32; 8]`; SHA-256 state for preceding full blocks |
+| `full_data_length` | `u32` |
+| `base64_decode_offset` | `u32`; position after the header/payload dot, 1–64 |
+| `redc_params_limbs`, `signature_limbs` | `[u128; 18]` each |
+| Statement signer witness | Signature plus certificate/verdict inputs for the selected variant |
 
-The email and provider verification claim are parsed from private JWT data rather than supplied as separate public fields.
+The partial-SHA prefix MUST stop at the block containing the header/payload delimiter, leaving the entire payload available for claim checks. Email, audience and issuer strings are bounded at 128 bytes in this reference profile. Exact variant witness serialization is specified by the pinned package ABI.
+
+## Provider-key Statement
+
+The circuit constructs these **313 bytes** directly from public inputs; the signer signs the same bytes.
+
+| Offset | Bytes | Value |
+|---:|---:|---|
+| 0 | 16 | UTF-8 `ZKProofport/PK/1` |
+| 16 | 32 | `keccak256(utf8("oidc_domain_attestation"))` |
+| 48 | 1 | `provider` |
+| 49 | 8 | `now`, big-endian |
+| 57 | 256 | RSA modulus, big-endian |
+
+The 18 limbs are range-checked to 120 bits, and the 14 bytes above the 2048-bit modulus must be zero. The signed modulus is therefore the modulus used in JWT verification. This statement describes a provider key at a time. The token nonce supplies request binding when that mode is selected. The magic, tag and length separate it from Coinbase status statements. See [oidc-libs/src/provider_key.nr](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/oidc-libs/src/provider_key.nr).
 
 ## Nullifier and Domain Separation
 
 ```text
-email_hash = keccak256(email)
-nullifier  = keccak256(email_hash || scope)
+nullifier = keccak256(keccak256(email_bytes) || scope[32])
 ```
 
-For a stable email and scope, the nullifier is stable. Different scopes produce different nullifiers, reducing direct cross-application linkability. The public domain and provider can still identify a cohort, and applications can create linkability through their own metadata.
+This is unchanged from v1. The exact email bytes are used, with no case normalization. Provider, audience, time and nonce are not part of the nullifier. The same email bytes and scope therefore link even across providers; email changes change the identifier. See [privacy and linkability](../docs/verification-profiles.md#privacy-and-linkability) for candidate-email matching semantics.
 
-The application decides how duplicate nullifiers are tracked or rejected. No storage contract is normative.
+## Freshness and Request Binding
 
-## Freshness and Revocation
+The circuit checks token validity at the public `now`; the consumer supplies the clock policy. A consumer MUST approve the provider/domain/audience, bound `now` against its clock, and decide whether unbound mode 0 is acceptable. A consumer requiring a request-bound proof MUST require mode 1 and compare the binding to its own request. The Microsoft issuer check validates tenant-issuer syntax; a specific tenant authorization policy is outside this domain predicate.
 
-The current circuit does not validate `iss`, `aud`, `exp`, `iat`, `nonce`, or a fresh application challenge. It also does not verify that the public RSA modulus remains in the provider's active key set. A conforming deployment profile MUST define how acceptable provider keys and token freshness are established; those policy mechanisms are outside the current reference circuit.
+The reference SDK profile uses at most 900 seconds of age and 300 seconds of future skew. Its request nonce is:
 
-## Verification Logic
+```text
+scope_hash    = keccak256(utf8(scope_string))
+nonce_binding = keccak256(utf8("zkproofport-oidc-v1") || scope_hash || utf8(requestId))
+```
 
-1. Continue SHA-256 from the private partial state and verify the RSA signature.
-2. Select and require the provider-specific email verification claim.
-3. Extract the private email and locate its final domain delimiter.
-4. require the email to end exactly with the public domain.
-5. recompute and compare the scoped nullifier.
+`requestId` is a canonical lowercase UUID. Google web-client tokens use mode 1, Google device-client tokens mode 0, and the configured Microsoft client permits either. Exact reference client IDs and checks are pinned in [SDK oidcPolicy.ts](https://github.com/zkproofport/proofport-app-sdk/blob/9646243b5b8c87e170f74468f115fe7cd13a5976/packages/core/src/oidcPolicy.ts). These are deployment policies; an independent deployment MUST publish its own allowed clients and modes. The SDK compares a request binding only when request context is supplied; mode 0 remains unbound even when that context is supplied.
 
-## Conformance
+## Verification Logic and Conformance
 
-A conforming implementation MUST preserve the private email and token semantics, exact public-domain predicate, provider-specific verification claim, and nullifier derivation. A deployment MUST separately define trusted provider keys.
+A prover MUST establish the predicate and preserve the declared ABI and nullifier. A consumer MUST apply the [shared consumer requirements](../docs/verification-profiles.md#consumer-verification), including accepted signer variant, provider/domain/audience, clock, expected scope and any required nonce binding, before treating a proof as an answer to its request. The reference SDK also requires a successful live-JWKS key check as part of acceptance.
+
+## Compatibility
+
+The [historical profile-1 text](https://github.com/zkproofport/CIPs/blob/446ecec86fd06928aa4f38490218d935fbcdead3/CIPS/cip-3.md) described 148 inputs without these claim and key-observation checks. v1 proofs use their historical verification profile. Earlier 214-input builds also lacked the provider-key statement: input count alone does not identify the construction. Consumers MUST pin the approved VK or deployed verifier as well as the layout. The current canonical ID and standard package name remain unchanged.
+
+## Supported Formats and Profile Scope
+
+- Mode 1 binds the token to a request nonce. Mode 0 supports device-flow tokens, with acceptance governed by audience and time policy.
+- The credential describes the token's claims during its validity window. Continuing employment and post-issuance account/token status are outside the predicate.
+- Claim lookup uses prover-supplied positions in a provider-signed payload. With duplicate claim keys, a matching occurrence can be selected; uniqueness of keys is outside the parser's checks.
+- The reference accepts unescaped string values, a string audience and JSON boolean verification claims, within the stated size bounds. Partial-SHA offsets and claim boundaries follow the pinned implementation.
+- Domain, provider and audience hash are public. Shared [privacy and linkability semantics](../docs/verification-profiles.md#privacy-and-linkability) describe email-identifier matching.
 
 ## Reference Implementation
 
-- **Repository:** [`zkproofport/circuits`](https://github.com/zkproofport/circuits)
-- **Path:** [`oidc-domain-attestation`](https://github.com/zkproofport/circuits/tree/28bbc303e04b732eb612d419b44dfd39d8a38a9a/oidc-domain-attestation)
-- **Revision:** [`28bbc303e04b732eb612d419b44dfd39d8a38a9a`](https://github.com/zkproofport/circuits/commit/28bbc303e04b732eb612d419b44dfd39d8a38a9a)
-
-The reference implementation adapts the partial-SHA JWT verification approach from [StealthNote](https://github.com/saleel/stealthnote) and the [`noir-jwt`](https://github.com/saleel/noir-jwt) library.
-
-## Verifier Interface
-
-The generated EVM verifier exposes `verify(bytes proof, bytes32[] publicInputs) returns (bool)`. For the pinned Noir ABI, fields are flattened in declaration order: `pubkey_modulus_limbs`, `domain`, `scope`, `nullifier`, and `provider`.
-
-## Reference Deployments
-
-| Network | Chain ID | Verifier | Source |
-|---|---:|---|---|
-| Ethereum Sepolia | 11155111 | `0x07121eb50b2ebe1675e7cb96c84b580a3ff6589e` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployOidcDomainAttestation.s.sol/11155111/run-latest.json) |
-| Base Sepolia | 84532 | `0x27afdea349f247cf698f97fdfab59e1bf8bd0550` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployOidcDomainAttestation.s.sol/84532/run-latest.json) |
-| Base Mainnet | 8453 | `0x9677ba46ad226ce8b3c4517d9c0143e4d458beae` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployOidcDomainAttestation.s.sol/8453/run-latest.json) |
+- Revision: [b20a037fa01ca6dd30103f9fba5ce53d9150a47d](https://github.com/zkproofport/circuits/tree/b20a037fa01ca6dd30103f9fba5ce53d9150a47d).
+- Circuit: [oidc-domain-attestation/src/main.nr](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/oidc-domain-attestation/src/main.nr).
+- Packages, VK SHA-256 hashes and recorded deployments: [reference deployments](../docs/reference-deployments.md#cip-3).
+- Proof encoding and build versions: [verification profiles](../docs/verification-profiles.md#proof-encoding-and-artifact-identity).
 
 ## Test Vectors
 
-The reference directory includes input-generation and provider test scripts. No standalone CIP conformance vector is currently published.
+Reference input builder: [oidc-domain-attestation/scripts/oidc-inputs.ts](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/oidc-domain-attestation/scripts/oidc-inputs.ts); generated cases and proof checks: [oidc-domain-attestation/scripts/post-build.sh](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/oidc-domain-attestation/scripts/post-build.sh); mutation checks: [oidc-domain-attestation/scripts/mutation-check.sh](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/oidc-domain-attestation/scripts/mutation-check.sh).
 
-## Security Considerations
-
-- The verifier must bind each accepted RSA modulus to the selected provider and update that policy during key rotation.
-- Without circuit-enforced time and audience claims, a valid proof may derive from a token that an application would otherwise consider stale or intended for another client.
-- Partial SHA preprocessing must be implemented exactly; inconsistent offsets or lengths can invalidate the intended parsing assumptions.
-- A stable nullifier is linkable within a scope.
-- The public domain and provider reveal organization-level information even though the email remains private.
-
-## Known Limitations
-
-- Only Google Workspace and Microsoft 365 claim profiles are implemented.
-- The circuit has no application challenge and does not enforce standard JWT freshness, issuer, audience, or nonce claims.
-- Provider-key authorization and revocation are external policy requirements.
-- Email changes produce a different nullifier and may not reflect organization departure immediately.
+The linked sources provide reproducible fixtures and verification cases. Synthetic test anchors are scoped to those fixtures; deployments use the approved anchors for their profile.
 
 ## Security Review
 
-`Internal`. No external audit or formal verification is documented for the ZKProofport adaptation.
+`Internal`. Review status follows the definitions in [CIP-0](cip-0.md#independent-metadata).
 
 ## Attribution
 
-The core JWT RSA verification, partial-SHA approach, and email-domain construction build on [StealthNote](https://github.com/saleel/stealthnote) by [Saleel](https://github.com/saleel), released under the MIT License. The reference implementation adds Microsoft 365 claim handling and an email-derived scope-bound nullifier. The CIP was introduced by `hsy822`.
+The RSA JWT verification and partial-SHA approach build on StealthNote and noir-jwt by Saleel, under the MIT License. CIP-3 lists hyuki0130 as author; the ZKProofport implementation adds provider handling, scoped nullifiers, claim checks and signed provider-key observations.
 
 ## License
 

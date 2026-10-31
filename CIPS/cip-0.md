@@ -7,6 +7,7 @@ maintainer: ZKProofport (@zkproofport)
 status: Final
 category: Meta
 created: 2026-02-13
+updated: 2026-11-01
 implementation-status: None
 security-review: None
 ---
@@ -87,10 +88,30 @@ Each proposal should consider:
 - conformance requirements;
 - pinned reference implementation and deployments, when available;
 - test vectors;
-- security considerations and known limitations;
+- security considerations and profile boundaries;
 - security-review status, attribution, and license.
 
-Sections may be concise or marked not applicable, but unresolved points must not be hidden.
+Sections may be concise or marked not applicable. Record the current scope and any parameters still being defined.
+
+## Profile versions and signer variants
+
+A CIP with an implemented profile records `profile-version` and its canonical `circuit-id`. The profile version is separate from the CIP number, lifecycle status, SDK package version and circuit release tag. Increase it when the statement, trust model, public-input semantics or nullifier rules change incompatibly. An integration-preparation Draft may defer these fields until a concrete profile is specified.
+
+Preserve the previous profile through an immutable link or archived text and explain proof/verifier compatibility and nullifier migration. A canonical ID may remain unchanged across versions. Compatibility is determined by the profile version, signer variant and verification artifact. Existing CIPs being revised remain subject to their lifecycle's review requirements.
+
+A profile can have multiple signer variants. Document each variant's trust anchors, accepted signer paths, private witness shape and verification artifacts. Shared public inputs do not imply interchangeable VKs. If signer selection is private within a circuit, disclose that consumers accept every permitted signer path without distinguishing them.
+
+## Circuit constraints and consumer policy
+
+Separate the circuit's predicate from the consumer's acceptance requirements. State which root, audience, domain, request binding, time window, threshold and replay checks occur outside the circuit. A generated verifier accepting a proof does not establish that those values match the consumer's request.
+
+Publish reference deployment policies separately from universal requirements. Exact OAuth client IDs or SDK clock windows need not constrain independent deployments, but every deployment must identify the policy it uses. Explain candidate enumeration and observer/prover visibility rather than equating private witness inputs with anonymity.
+
+## Reference artifacts and conformance evidence
+
+For each reference package/variant, pin source revision, compiled ABI, verification key digest, proof-system/toolchain profile and available deployment records. Record the chain and verifier separately from the credential's source chain. List the available network/variant combinations explicitly.
+
+Link reproducible fixtures, their trust-anchor assumptions and relevant rejection cases. Distinguish synthetic anchors from production anchors, recorded test results from checks newly performed, and recorded deployments from live code verification. Reference artifact tables provide reproducibility snapshots; security reviews are recorded separately.
 
 ## Numbering and submission
 

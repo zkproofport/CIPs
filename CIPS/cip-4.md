@@ -7,18 +7,18 @@ maintainer: ZKProofport (@zkproofport)
 status: Draft
 category: Identity
 created: 2026-08-07
-
-credential-source: GIWA Sepolia test MockGiwaAttester / EAS
+updated: 2026-11-01
+profile-version: 2
+circuit-id: giwa_attestation
+credential-source: GIWA Sepolia test MockGiwaAttester signed transaction
 circuit-language: Noir
 proof-system: UltraHonk
-
 implementation-status: PoC
 security-review: None
-
 reference-implementation:
   repository: https://github.com/zkproofport/circuits
   path: giwa-attestation
-  revision: 28bbc303e04b732eb612d419b44dfd39d8a38a9a
+  revision: b20a037fa01ca6dd30103f9fba5ce53d9150a47d
 requires: []
 ---
 
@@ -26,164 +26,93 @@ requires: []
 
 ## Abstract
 
-CIP-4 is a Draft profile for proving control of an address named by a GIWA/Dojang-style Verified Address attestation without revealing the credential-linked address or raw attestation transaction. The current reference profile targets GIWA Sepolia using `MockGiwaAttester`. Production Dojang parameters are not yet defined by this Draft.
+CIP-4 profile 2 is a testnet PoC proving control of a wallet named by an authorized transaction to GIWA Sepolia's `MockGiwaAttester`. It supports a challenge or EIP-712 action and a wallet/circuit/scope nullifier. Production Dojang issuer and credential-state semantics remain outside this Draft.
 
-## Motivation
+## Motivation and Scope
 
-GIWA applications may need to check verified-address status while avoiding direct collection of the address to which the source credential was issued. This proposal records the current proof semantics and the upstream production parameters that must be stabilized before a production profile can be defined.
-
-## Scope
-
-The current testnet profile defines:
-
-- control of the privately attested address;
-- validation of a signed EIP-1559 transaction from an authorized test attester;
-- a fixed GIWA Sepolia mock attester target and `attestAccount(address)` selector;
-- public challenge, signer root, scope, and nullifier semantics; and
-- verification by an UltraHonk EVM verifier on GIWA Sepolia.
-
-## Non-goals
-
-This Draft does not define:
-
-- production Dojang issuer, schema, EAS, or issuance parameters; or
-- proof of EAS record inclusion, freshness, or revocation.
+The profile records the current testnet proof semantics for applications that want a verified-address predicate without receiving the credential-linked wallet or raw transaction. Its scope is the GIWA Sepolia mock-attester integration.
 
 ## Credential Source
 
-### Current testnet reference
+The target is `MockGiwaAttester` at `0x6646d970499BBeD728636823A5A7e551E811b414` on GIWA Sepolia, chain ID 91342. Its `attestAccount(address)` selector is `0x56feed5e`; the mock writes through EAS at `0x4200000000000000000000000000000000000021`.
 
-The PoC uses `MockGiwaAttester` at `0x6646d970499BBeD728636823A5A7e551E811b414` on GIWA Sepolia (chain ID `91342`). The mock contract exposes `attestAccount(address)` with selector `0x56feed5e` and writes a boolean attestation through the GIWA EAS predeploy at `0x4200000000000000000000000000000000000021`.
-
-The circuit proves properties of the signed transaction sent to the mock contract. It does not inspect the resulting EAS attestation UID or registry state.
-
-### Future production profile
-
-A future profile is expected to bind the predicate to the production Dojang parameters listed under [Open Production Dependencies](#open-production-dependencies).
+The proof validates the signed transaction's target and calldata. Credential-state policy is handled by the consuming application.
 
 ## Trust Model
 
-The current verifier trusts:
-
-1. the application-supplied signer Merkle root as the authorized test-attester set;
-2. the fixed mock attester contract and function semantics;
-3. the GIWA Sepolia test environment;
-4. secp256k1 ECDSA, Keccak-256, and UltraHonk soundness; and
-5. application policy for chain inclusion, freshness, and duplicate detection.
-
-The current trust model is limited to the test signer root and mock attester defined above; production issuer and schema parameters remain unresolved.
+The verifier trusts its approved test-attester signer root, the mock contract's issuance semantics, secp256k1, Keccak-256 and UltraHonk. Issuer leaves are `keccak256(address[20])`; binary parents are `keccak256(left || right)` with up to eight processed membership levels. Root governance and all required chain-state checks are external policies.
 
 ## Statement / Predicate
 
-A valid proof under the current testnet profile establishes that:
-
-1. the prover controls the private `user_address` by deriving it from a public key and verifying a signature over `signal_hash`;
-2. a private EIP-1559 transaction has a valid signature under a key included in `signer_list_merkle_root`;
-3. the transaction targets the fixed GIWA Sepolia `MockGiwaAttester`;
-4. the transaction invokes `attestAccount(address)` for `user_address`; and
-5. the public nullifier is correctly derived from `user_address`, `signal_hash`, and `scope`.
+1. Derive the private wallet from its public key and verify its request signature under the [exclusive EIP-191/EIP-712 modes](../docs/verification-profiles.md#wallet-request-signatures).
+2. Verify the private EIP-1559 transaction signature and signer membership under the public root.
+3. Require the transaction to target the mock attester, call `attestAccount(address)` and name the same wallet.
+4. Recompute the wallet/circuit/scope nullifier.
 
 ## Public Inputs
 
-| Field | Type | Semantics |
-|---|---|---|
-| `signal_hash` | `[u8; 32]` | Application challenge signed by the prover |
-| `signer_list_merkle_root` | `[u8; 32]` | Root of authorized test attester signers |
-| `scope` | `[u8; 32]` | Application-defined domain |
-| `nullifier` | `[u8; 32]` | Scoped pseudonymous value |
+Reference ABI: **192 field elements**, in this order.
+
+| Offset | Field | Type | Meaning |
+|---:|---|---|---|
+| 0 | `signal_hash` | `[u8; 32]` | EIP-191 challenge, or zero in action mode |
+| 32 | `domain_separator` | `[u8; 32]` | EIP-712 domain, or zero |
+| 64 | `action_hash` | `[u8; 32]` | EIP-712 hashStruct, or zero |
+| 96 | `signer_list_merkle_root` | `[u8; 32]` | Approved test-attester root |
+| 128 | `scope` | `[u8; 32]` | Application context |
+| 160 | `nullifier` | `[u8; 32]` | Wallet/circuit/scope pseudonym |
 
 ## Private Inputs
 
-| Field | Type | Semantics |
-|---|---|---|
-| `user_address` | `[u8; 20]` | Address named by the test attestation transaction |
-| `user_signature` | `[u8; 64]` | User signature over the EIP-191 hash of `signal_hash` |
-| `user_pubkey_x`, `user_pubkey_y` | `[u8; 32]` each | User secp256k1 public key coordinates |
-| `raw_transaction` | `[u8; 300]` | Zero-padded EIP-1559 transaction to the mock attester |
-| `tx_length` | `u32` | Actual encoded transaction length |
-| `coinbase_attester_pubkey_x`, `coinbase_attester_pubkey_y` | `[u8; 32]` each | Test attester signer key coordinates; names are retained by the current PoC ABI |
-| `coinbase_signer_merkle_proof` | `[[u8; 32]; 8]` | Test attester signer-membership path |
-| `coinbase_signer_leaf_index` | `u32` | Signer leaf index |
-| `merkle_proof_depth` | `u32` | Active Merkle proof depth |
+`user_address` is `[u8; 20]`; `user_signature` is `[u8; 64]`; wallet and attester public-key coordinates are `[u8; 32]` each. `raw_transaction` is `[u8; 300]`, with `tx_length: u32`. The membership witness is `coinbase_signer_merkle_proof: [[u8; 32]; 8]`, `coinbase_signer_leaf_index: u32`, and `merkle_proof_depth: u32`.
 
-The Coinbase-prefixed field names are implementation artifacts and are not normative terminology for a future Dojang profile.
+The ABI retains `coinbase_attester_pubkey_x/y` and Coinbase-prefixed Merkle names as implementation identifiers, not descriptions of the GIWA issuer.
 
 ## Nullifier and Domain Separation
 
 ```text
-user_secret = keccak256(user_address || signal_hash)
-nullifier   = keccak256(user_secret || scope)
+circuit_tag = keccak256(utf8("giwa_attestation"))
+nullifier   = keccak256(keccak256(user_address[20] || circuit_tag[32]) || scope[32])
 ```
 
-Stable duplicate detection requires the relevant signal and scope to remain stable. The consuming application chooses how to store or reject nullifiers; no registry contract is required by this CIP.
+The signal and action do not affect the nullifier. Duplicate tracking is application-specific. The identifier represents a wallet within a circuit and scope; shared [privacy and linkability semantics](../docs/verification-profiles.md#privacy-and-linkability) apply.
 
 ## Freshness and Revocation
 
-The current proof validates a signed transaction but not its inclusion, finality, EAS UID, expiration, or revocation state. A production profile must define how Dojang freshness and revocation semantics are bound to proof verification.
+This profile verifies a signed transaction. Transaction inclusion, finality and current EAS status are application-level checks; consumers apply the state and freshness policy required by their use case. Action replay protection belongs in the consumer's signed action schema and verification policy.
 
-## Verification Logic
+## Verification Logic and Conformance
 
-1. Verify private address ownership and the public challenge signature.
-2. Parse and verify the EIP-1559 attestation transaction.
-3. Verify test-attester signer membership against the public root.
-4. Check the fixed mock contract, selector, and subject address.
-5. Recompute and compare the nullifier.
+A prover MUST satisfy the predicate and exact public-input/nullifier semantics. A consumer MUST select the approved testnet profile and verifier, compare the root, scope and signed request with its own policy, verify the proof and enforce action nonce/expiry rules where applicable. The [shared consumer requirements](../docs/verification-profiles.md#consumer-verification) apply. The resulting credential claim is scoped to the mock-attester testnet profile.
 
-## Conformance
+## Compatibility
 
-A conforming implementation of the current testnet profile MUST prove the statement above and preserve its public/private input and nullifier semantics.
+The [historical profile-1 text](https://github.com/zkproofport/CIPs/blob/446ecec86fd06928aa4f38490218d935fbcdead3/CIPS/cip-4.md) had 128 public inputs and a signal-dependent nullifier. Profile 2 has 192 inputs, a different nullifier rule and different verifier artifacts. Existing proof and nullifier records require explicit version handling.
+
+## Profile Scope
+
+The reference profile specifies GIWA Sepolia's mock issuer and transaction semantics. A production profile would identify its issuer, attester, schema, EAS registry and credential-state policies separately. Request authorization and privacy semantics are described in the [shared profile](../docs/verification-profiles.md).
 
 ## Reference Implementation
 
-- **Repository:** [`zkproofport/circuits`](https://github.com/zkproofport/circuits)
-- **Path:** [`giwa-attestation`](https://github.com/zkproofport/circuits/tree/28bbc303e04b732eb612d419b44dfd39d8a38a9a/giwa-attestation)
-- **Revision:** [`28bbc303e04b732eb612d419b44dfd39d8a38a9a`](https://github.com/zkproofport/circuits/commit/28bbc303e04b732eb612d419b44dfd39d8a38a9a)
-
-## Verifier Interface
-
-The generated EVM verifier exposes `verify(bytes proof, bytes32[] publicInputs) returns (bool)`. The current ABI flattens `signal_hash`, `signer_list_merkle_root`, `scope`, and `nullifier` in declaration order.
-
-## Reference Deployments
-
-| Network | Chain ID | Verifier | Source |
-|---|---:|---|---|
-| GIWA Sepolia | 91342 | `0xeb9eb5452790cfe549ff83ceb3dbe1c432231492` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployGiwaAttestation.s.sol/91342/run-latest.json) |
-
-## Open Production Dependencies
-
-Stabilizing a production profile depends on production values and semantics for:
-
-- the production EAS contract or registry;
-- issuer and attester addresses or authorization mechanism;
-- schema identifiers and field encoding;
-- production issuance semantics;
-- expiration, revocation, and freshness policy; and
-- any chain or wallet integration requirements that affect the statement.
+- Revision: [b20a037fa01ca6dd30103f9fba5ce53d9150a47d](https://github.com/zkproofport/circuits/tree/b20a037fa01ca6dd30103f9fba5ce53d9150a47d).
+- Circuit: [giwa-attestation/src/main.nr](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/giwa-attestation/src/main.nr).
+- Packages, VK SHA-256 hashes and recorded deployments: [reference deployments](../docs/reference-deployments.md#cip-4).
+- Proof encoding and build versions: [verification profiles](../docs/verification-profiles.md#proof-encoding-and-artifact-identity).
 
 ## Test Vectors
 
-The reference repository contains GIWA PoC input-generation and on-chain verification scripts. No standalone CIP conformance vector is currently published.
+The pinned [reference directory](https://github.com/zkproofport/circuits/tree/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/giwa-attestation) includes input-generation and verification scripts. Shared signature-mode tests are in [coinbase-libs/src/signed_message.nr](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/coinbase-libs/src/signed_message.nr).
 
-## Security Considerations
-
-- The test signer root and mock attester are application-controlled trust anchors.
-- Signed-transaction validation does not establish chain inclusion or current EAS state.
-- Reusing a signal and scope creates a linkable nullifier within that context.
-
-## Known Limitations
-
-- Testnet-only mock attester and schema profile.
-- Coinbase-derived ABI names and transaction shape remain in the reference circuit.
-- No circuit-enforced EAS record, expiration, or revocation check.
-- Production issuer and schema parameters remain unresolved.
+The linked sources provide reproducible fixtures and verification cases. Synthetic test anchors are scoped to those fixtures; deployments use the approved anchors for their profile.
 
 ## Security Review
 
-`None`. No external audit or formal verification is documented.
+`None`. Review status follows the definitions in [CIP-0](cip-0.md#independent-metadata).
 
 ## Attribution
 
-The specification is maintained by ZKProofport. The GIWA Sepolia PoC reference circuit is maintained in `zkproofport/circuits`.
+The reference implementation is maintained by ZKProofport.
 
 ## License
 

@@ -21,11 +21,16 @@ CIPs are open technical RFCs for privacy-preserving credential circuits. Contrib
 - [ ] Private inputs are specified
 - [ ] Nullifier and linkability semantics are documented
 - [ ] Freshness and revocation are considered
-- [ ] Known limitations are disclosed
+- [ ] Profile scope and boundaries are specified
 - [ ] Reference implementation is pinned when available
 - [ ] Deployment information is verified against deployment records
 - [ ] Security-review status is explicit
 - [ ] Conformance requirements are implementation-independent
+- [ ] Circuit constraints and consumer acceptance policies are distinguished
+- [ ] Profile version, compatibility and nullifier migration are explicit
+- [ ] Signer variants, private signer choices and trust-anchor rotation are documented
+- [ ] Reference ABI, VK digest, toolchain and per-variant deployment records are pinned
+- [ ] Candidate-identifier testing and external prover/observer visibility are described
 
 ## Status changes
 
@@ -40,7 +45,7 @@ When proposing a status change, explain:
 
 ## Style
 
-Use neutral technical language. Prefer `reference implementation`, `trust assumption`, `known limitation`, and `reference deployment`. Describe maturity and security-review status factually.
+Use neutral technical language. Prefer `reference implementation`, `trust assumption`, `known limitation`, and `reference deployment`. Describe maturity and security-review status factually. Present supported behavior, assumptions and verification responsibilities in neutral language. Keep shared qualifications in the relevant common section instead of repeating warnings in every proposal.
 
 ## License
 

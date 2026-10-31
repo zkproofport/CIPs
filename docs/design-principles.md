@@ -4,6 +4,8 @@
 
 A credential proof should reveal only the information needed to evaluate its predicate. Public inputs must be listed explicitly, including policy lists, thresholds, provider identifiers, scopes, and nullifiers.
 
+Describe identifier-matching semantics and data visible to a prover or observation service alongside the public/private input distinction.
+
 ## Explicit trust anchors
 
 A proof is meaningful only in relation to its credential and issuer assumptions. Each CIP must identify trusted issuers, signing keys, Merkle roots, contracts, registries, schemas, or other external parameters and explain who selects or maintains them.
@@ -22,13 +24,15 @@ Reference implementations and application integrations should remain non-normati
 
 The statement, public-input ordering, proof system, and verifier interface should be precise enough for independent provers and verifiers to interoperate. Differences in application transport or user experience are non-normative.
 
+Distinguish proof validity from request acceptance. Consumers must compare trust anchors, requested conditions and time/request bindings against their own policy. Version incompatible profiles and identify each signer variant's VK rather than assuming a stable circuit ID implies compatible artifacts.
+
 ## Reproducibility
 
 Reference source and deployment records should be pinned to a commit or release. Deployment addresses must be traceable to source-controlled artifacts.
 
-## Honest boundaries
+## Profile boundaries
 
-Unresolved credential authenticity, issuer authorization, freshness, revocation, key rotation, metadata, or chain-inclusion requirements must be explicit. Draft status is appropriate when upstream production parameters or trust anchors are not stable.
+State the scope of credential authenticity, issuer authorization, freshness, revocation, key rotation and chain-state handling. Draft status records profiles whose parameters are being developed.
 
 ## Chain-independent verification where possible
 

@@ -7,18 +7,18 @@ maintainer: ZKProofport (@zkproofport)
 status: Review
 category: Identity
 created: 2026-02-13
-
-credential-source: Coinbase Verified Account / signed EIP-1559 attestation transaction
+updated: 2026-11-01
+profile-version: 2
+circuit-id: coinbase_attestation
+credential-source: Coinbase signed EIP-1559 attestation transaction and signed status observation
 circuit-language: Noir
 proof-system: UltraHonk
-
 implementation-status: Reference
 security-review: Internal
-
 reference-implementation:
   repository: https://github.com/zkproofport/circuits
-  path: coinbase-attestation
-  revision: 28bbc303e04b732eb612d419b44dfd39d8a38a9a
+  path: coinbase-attestation-v2
+  revision: b20a037fa01ca6dd30103f9fba5ce53d9150a47d
 requires: []
 ---
 
@@ -26,166 +26,111 @@ requires: []
 
 ## Abstract
 
-CIP-1 specifies a proof that the prover controls an Ethereum address named by a Coinbase Verified Account attestation transaction, while keeping that address, transaction, user public key, and attester signature private. The verifier learns the application challenge, authorized-signer root, scope, nullifier, and whether the proof is valid.
+CIP-1 profile 2 proves control of a wallet named by an authorized Coinbase attestation transaction, and that an accepted statement signer reported that wallet's Coinbase KYC attestation unrevoked at public `attested_at`. It binds the wallet's signature to a challenge or EIP-712 action. The wallet, transaction, signatures and attestation UID are private witness data; the request hashes, issuer root, scope, nullifier and observation time are public.
 
-The current construction validates a signed EIP-1559 transaction and its calldata. It does not independently prove that the transaction was included on-chain or that the underlying attestation remains unrevoked.
+## Motivation and Scope
 
-## Motivation
-
-Applications may need to condition access or participation on a Coinbase KYC-backed account without receiving the credential-linked address or raw attestation transaction. This specification defines the predicate and its verification semantics.
-
-## Scope
-
-This CIP defines:
-
-- ownership of the attested Ethereum address;
-- validation of the attestation transaction signature and authorized signer;
-- validation of the target contract, function selector, and subject address;
-- public challenge, signer-root, scope, and nullifier semantics; and
-- a common EVM verifier interface.
-
-## Non-goals
-
-This CIP does not:
-
-- define Coinbase's issuance policy;
-- prove transaction inclusion, finality, attestation freshness, or revocation state;
-- prescribe application-level nullifier storage;
-- establish one-natural-person uniqueness.
+Applications need evidence of a KYC-backed wallet without receiving the source transaction. Profile 2 adds a signed status observation, optional typed action authorization and a nullifier that is stable per wallet, circuit and scope.
 
 ## Credential Source
 
-The reference profile uses a Coinbase Verified Account attestation encoded as an EIP-1559 transaction sent to the Coinbase attester contract at `0x357458739F90461b99789350868CD7CF330Dd7EE`. The calldata selector is `0x56feed5e` for `attestAccount(address)`.
+The transaction targets Coinbase's attester `0x357458739F90461b99789350868CD7CF330Dd7EE` and calls `attestAccount(address)`, selector `0x56feed5e`. The status statement names the Coinbase Verified Account schema `0xf8b05c79f090979bf4a80270aba232dff11a10d9ca55c4f88de95317970f0de9` on Base.
 
 ## Trust Model
 
-A verifier trusts:
+The verifier accepts an authorized Coinbase transaction-signer Merkle root, Coinbase's issuance semantics, and the configured status-statement signer profile. The root's leaves are `keccak256(signer_address[20])`; parents are `keccak256(left[32] || right[32])` with path direction selected by leaf-index bits, at most eight processed levels.
 
-1. the application-supplied Merkle root as the authorized Coinbase signer set;
-2. the configured attester contract address and calldata semantics;
-3. Coinbase's issuance policy for transactions signed by an authorized signer;
-4. secp256k1 ECDSA, Keccak-256, and UltraHonk soundness; and
-5. the application to apply any required chain-inclusion, freshness, or revocation policy outside the current circuit.
-
-The circuit verifies signer membership against the public root but does not establish who constructed or updated that root.
+The [shared signer profiles](../docs/verification-profiles.md#statement-signer-variants) are normative for the reference profile. `standard` accepts either the pinned Apple App Attest chain or the pinned server P-256 key, with the choice private. `android` and `android_factory` use separate circuits and verifiers. Accepted observers perform the credential lookup; the circuit authenticates their signed observation. Soundness also relies on secp256k1, the selected signer's cryptography, Keccak-256, SHA-256 and UltraHonk.
 
 ## Statement / Predicate
 
 A valid proof establishes that:
 
-1. `user_pubkey_x` and `user_pubkey_y` derive `user_address`;
-2. the user signed the public `signal_hash` using the corresponding key;
-3. the private EIP-1559 transaction has a valid signature under a signer whose address is included in `signer_list_merkle_root`;
-4. the transaction targets the configured Coinbase attester contract;
-5. its calldata invokes `attestAccount(address)` and names `user_address`; and
-6. the public nullifier is derived from `user_address`, `signal_hash`, and `scope` as specified below.
+1. The private wallet address is derived from the supplied secp256k1 public key, which signed the request using the [exclusive EIP-191/EIP-712 modes](../docs/verification-profiles.md#wallet-request-signatures).
+2. A private EIP-1559 transaction has a valid signature under a key whose address belongs to the public issuer root.
+3. The transaction targets the Coinbase attester, invokes `attestAccount(address)`, and names that wallet.
+4. An accepted signer signed the [225-byte status statement](../docs/verification-profiles.md#coinbase-status-statements), with this circuit's tag, wallet, public time, KYC schema, attester, `revoked = 0`, wallet-signed request digest and scope.
+5. The public nullifier equals the derivation below.
+
+The statement signature covers the attestation UID. Associating that UID with the observed credential is the statement signer's responsibility.
 
 ## Public Inputs
 
-| Field | Type | Semantics |
-|---|---|---|
-| `signal_hash` | `[u8; 32]` | Application challenge signed by the prover |
-| `signer_list_merkle_root` | `[u8; 32]` | Root of the verifier-approved signer set |
-| `scope` | `[u8; 32]` | Application-defined domain, conventionally `keccak256(scope_string)` |
-| `nullifier` | `[u8; 32]` | Scoped pseudonymous value defined below |
+The following order is the reference ABI: **193 field elements**, one per byte except the scalar time.
+
+| Offset | Field | Type | Meaning |
+|---:|---|---|---|
+| 0 | `signal_hash` | `[u8; 32]` | EIP-191 challenge; zero in action mode |
+| 32 | `domain_separator` | `[u8; 32]` | EIP-712 domain; zero in challenge mode |
+| 64 | `action_hash` | `[u8; 32]` | EIP-712 hashStruct; zero in challenge mode |
+| 96 | `signer_list_merkle_root` | `[u8; 32]` | Authorized Coinbase transaction signers |
+| 128 | `scope` | `[u8; 32]` | Application context |
+| 160 | `nullifier` | `[u8; 32]` | Wallet/circuit/scope pseudonym |
+| 192 | `attested_at` | `u64` | Status observation time, Unix seconds |
 
 ## Private Inputs
 
-| Field | Type | Semantics |
-|---|---|---|
-| `user_address` | `[u8; 20]` | Credential-linked Ethereum address |
-| `user_signature` | `[u8; 64]` | User signature over the EIP-191 hash of `signal_hash` |
-| `user_pubkey_x`, `user_pubkey_y` | `[u8; 32]` each | User secp256k1 public key coordinates |
-| `raw_transaction` | `[u8; 300]` | Zero-padded EIP-1559 attestation transaction |
-| `tx_length` | `u32` | Actual encoded transaction length |
-| `coinbase_attester_pubkey_x`, `coinbase_attester_pubkey_y` | `[u8; 32]` each | Recovered transaction-signer public key coordinates |
-| `coinbase_signer_merkle_proof` | `[[u8; 32]; 8]` | Signer-membership path |
-| `coinbase_signer_leaf_index` | `u32` | Signer leaf index |
-| `merkle_proof_depth` | `u32` | Active Merkle proof depth, at most 8 |
+| Field | Type / role |
+|---|---|
+| `user_address` | `[u8; 20]` |
+| `user_signature` | `[u8; 64]`, secp256k1 `r || s` |
+| `user_pubkey_x`, `user_pubkey_y` | `[u8; 32]` each |
+| `raw_transaction`, `tx_length` | `[u8; 300]` and `u32`; padded transaction and actual length |
+| `coinbase_attester_pubkey_x`, `coinbase_attester_pubkey_y` | `[u8; 32]` each; transaction signer key |
+| `coinbase_signer_merkle_proof` | `[[u8; 32]; 8]` |
+| `coinbase_signer_leaf_index`, `merkle_proof_depth` | `u32` each; membership witness |
+| `client_data` | `[u8; 225]`, signed status statement |
+| Statement signer witness | Signature and certificate/verdict inputs for the selected [variant](../docs/verification-profiles.md#statement-signer-variants) |
+
+Exact variant-specific witness names, sizes and order are defined by each pinned package ABI linked in the deployment snapshot.
 
 ## Nullifier and Domain Separation
 
-The reference formula is:
-
 ```text
-user_secret = keccak256(user_address || signal_hash)
-nullifier   = keccak256(user_secret || scope)
+circuit_tag = keccak256(utf8("coinbase_attestation"))
+nullifier   = keccak256(keccak256(user_address[20] || circuit_tag[32]) || scope[32])
 ```
 
-Because `signal_hash` is part of the derivation, the same address and scope can produce different nullifiers when the signal changes. An application that expects stable duplicate detection for an event MUST keep the relevant signal and scope stable or define an additional policy outside this CIP.
-
-The consuming application decides how previously seen nullifiers are tracked or rejected. Possible implementations include an on-chain mapping, off-chain database, accumulator, or another application-specific registry. No storage mechanism is specified by this CIP.
+The tag is compiled in. Signal, action, observation time and signer variant do not change the nullifier. This establishes one value per wallet/circuit/scope. Applications manage nullifier storage and duplicate detection. [Privacy and linkability](../docs/verification-profiles.md#privacy-and-linkability) describes the identifier semantics.
 
 ## Freshness and Revocation
 
-The user signature binds the proof to `signal_hash`, but the circuit does not prove that the attestation transaction was mined, remains canonical, or has not been revoked. Applications requiring those properties MUST establish them separately and define acceptable challenge age, chain state, and signer-root update rules.
+The circuit authenticates `revoked = 0` at the signed observation time. The verifier MUST apply its clock and freshness policy when accepting that observation; later state changes are handled through a new observation. The reference SDK allows times no more than 900 seconds old or 300 seconds ahead; these are deployment policy values, not circuit constraints.
 
-## Verification Logic
+## Verification Logic and Conformance
 
-1. Derive the user address and verify the EIP-191 user signature.
-2. Parse the EIP-1559 transaction and reconstruct its unsigned hash.
-3. Verify its secp256k1 signature with the supplied signer public key.
-4. Derive the signer address and verify its Merkle path against the public root.
-5. Check the transaction target, selector, and attested address.
-6. Recompute and compare the nullifier.
+A conforming prover MUST establish the predicate and preserve the public/private input and nullifier semantics. A conforming consumer MUST select an approved profile/variant and VK or verifier, check the issuer root, expected scope and request digest, enforce freshness and application replay policy, and verify the proof. The verifier or VK MUST come from the consumer's approved configuration. See [consumer requirements](../docs/verification-profiles.md#consumer-verification).
 
-## Conformance
+## Compatibility
 
-A conforming implementation MUST prove the statement above and preserve the public/private input and nullifier semantics defined by this CIP.
+This profile supersedes the [historical profile-1 text](https://github.com/zkproofport/CIPs/blob/446ecec86fd06928aa4f38490218d935fbcdead3/CIPS/cip-1.md). The old `coinbase-attestation` package remains historical source: its 128-input proof has no signed status observation. The canonical integration ID remains `coinbase_attestation`, while the current standard package is `coinbase-attestation-v2`.
+
+Public-input layout, witness, VK, verifier and nullifier derivation change. Consumers identify v1 and v2 separately. Existing identity/nullifier records are migrated using an explicit association policy because the derivations differ.
+
+## Profile Scope
+
+The credential-state evidence is a signed observation. Transaction inclusion, finality and EAS storage proofs are outside this profile. EIP-712 action contents, nonce and expiry are defined and checked by the consumer. The nullifier identifies a wallet within a circuit and scope; shared [privacy and linkability semantics](../docs/verification-profiles.md#privacy-and-linkability) cover candidate matching and data visible to provers and observers.
 
 ## Reference Implementation
 
-- **Repository:** [`zkproofport/circuits`](https://github.com/zkproofport/circuits)
-- **Path:** [`coinbase-attestation`](https://github.com/zkproofport/circuits/tree/28bbc303e04b732eb612d419b44dfd39d8a38a9a/coinbase-attestation)
-- **Revision:** [`28bbc303e04b732eb612d419b44dfd39d8a38a9a`](https://github.com/zkproofport/circuits/commit/28bbc303e04b732eb612d419b44dfd39d8a38a9a)
-
-## Verifier Interface
-
-The generated EVM reference verifier exposes:
-
-```solidity
-function verify(bytes calldata proof, bytes32[] calldata publicInputs)
-    external
-    view
-    returns (bool);
-```
-
-For the pinned Noir ABI, semantic public inputs are flattened in declaration order: `signal_hash`, `signer_list_merkle_root`, `scope`, then `nullifier`.
-
-## Reference Deployments
-
-| Network | Chain ID | Verifier | Source |
-|---|---:|---|---|
-| Ethereum Sepolia | 11155111 | `0xcbc8e63ff92659e8b44cff117d33005bb669a018` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployCoinbaseAttestation.s.sol/11155111/run-latest.json) |
-| Base Sepolia | 84532 | `0x0036b61dbfab8f3cfeef77dd5d45f7efbfe2035c` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployCoinbaseAttestation.s.sol/84532/run-latest.json) |
-| Base Mainnet | 8453 | `0xf7ded73e7a7fc8fb030c35c5a88d40abe6865382` | [broadcast record](https://github.com/zkproofport/circuits/blob/28bbc303e04b732eb612d419b44dfd39d8a38a9a/broadcast/DeployCoinbaseAttestation.s.sol/8453/run-latest.json) |
+- Revision: [b20a037fa01ca6dd30103f9fba5ce53d9150a47d](https://github.com/zkproofport/circuits/tree/b20a037fa01ca6dd30103f9fba5ce53d9150a47d).
+- Circuit: [coinbase-attestation-v2/src/main.nr](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/coinbase-attestation-v2/src/main.nr).
+- Packages, VK SHA-256 hashes and recorded deployments: [reference deployments](../docs/reference-deployments.md#cip-1).
+- Proof encoding and build versions: [verification profiles](../docs/verification-profiles.md#proof-encoding-and-artifact-identity).
 
 ## Test Vectors
 
-No standalone conformance vector is currently published. The pinned circuit and generated verifier are the current reproducible reference artifacts.
+Fixture generation: [scripts/coinbase-attestation-v2/make-fixtures.sh](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/scripts/coinbase-attestation-v2/make-fixtures.sh); real-anchor checks: [scripts/coinbase-attestation-v2/real-anchors-check.sh](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/scripts/coinbase-attestation-v2/real-anchors-check.sh); mutation checks: [scripts/coinbase-attestation-v2/mutation-check.sh](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/scripts/coinbase-attestation-v2/mutation-check.sh). Variant signer tests are linked in the shared profile.
 
-## Security Considerations
-
-- A malicious or stale signer root changes which transaction signers are accepted.
-- The hybrid model requires the supplied signer public key to satisfy both the transaction signature and Merkle membership checks.
-- Reusing public scope and signal values creates a linkable nullifier within that context.
-- Applications must validate proof encoding and public-input ordering exactly.
-- A valid proof is not evidence of current attestation state unless chain inclusion and revocation are checked separately.
-
-## Known Limitations
-
-- Only the configured EIP-1559 transaction and `attestAccount(address)` format are supported.
-- Transaction inclusion, finality, expiration, and revocation are not circuit-enforced.
-- Authorized-signer root governance is outside the specification.
-- The construction proves control of an attested address, not one-natural-person uniqueness.
+The linked sources provide reproducible fixtures and verification cases. Synthetic test anchors are scoped to those fixtures; deployments use the approved anchors for their profile.
 
 ## Security Review
 
-`Internal`. No external audit or formal verification is documented for this specification or reference circuit.
+`Internal`. Review status follows the definitions in [CIP-0](cip-0.md#independent-metadata).
 
 ## Attribution
 
-The specification was introduced by `hsy822`. The reference circuit is maintained in `zkproofport/circuits`.
+CIP-1 was introduced by hsy822. The reference implementation is maintained by ZKProofport.
 
 ## License
 

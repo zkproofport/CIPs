@@ -46,7 +46,19 @@ Application or action context used to separate nullifiers or other domain-specif
 
 ## Nullifier
 
-A public pseudonymous value derived inside the circuit to support duplicate detection or controlled linkability without revealing the underlying identifier.
+A public pseudonymous value derived inside the circuit to support duplicate detection or controlled linkability. For wallet/email-derived nullifiers, a party holding candidate identifiers and the public context can recompute values and identify matches.
+
+## Profile version
+
+A version of a CIP's statement, trust assumptions, input semantics and verification requirements. It is independent of the CIP number, lifecycle and software release versions.
+
+## Signer variant
+
+A circuit package implementing a profile with a particular statement-signer trust path. Variants may share public inputs and nullifiers while requiring different witnesses, verification keys and deployed verifiers.
+
+## Signed observation
+
+A trusted signer's report about external data at a stated time, authenticated inside the circuit. Its meaning is the signer's observation at that time; the consumer applies the freshness policy.
 
 ## Domain separation
 

@@ -18,7 +18,7 @@ A CIP specifies the semantics of a credential proof independently of any one imp
 - nullifier, scope, and linkability behavior;
 - freshness and revocation assumptions;
 - the verification interface and conformance requirements;
-- known limitations and security-review status; and
+- profile boundaries and security-review status; and
 - a pinned reference implementation when one exists.
 
 ## Design goals
@@ -68,29 +68,38 @@ Specification lifecycle status is tracked independently from implementation, dep
 
 ## Current proposals
 
-| CIP | Title | Status | Implementation | Security review | Reference verification |
+| CIP | Title | Profile | Status | Implementation | Security review |
 |---|---|---|---|---|---|
-| [CIP-0](CIPS/cip-0.md) | CIP Process | Final | — | None | — |
-| [CIP-1](CIPS/cip-1.md) | Coinbase KYC Attestation | Review | Reference | Internal | Ethereum Sepolia, Base Sepolia, Base Mainnet |
-| [CIP-2](CIPS/cip-2.md) | Coinbase Country Predicate | Review | Reference | Internal | Ethereum Sepolia, Base Sepolia, Base Mainnet |
-| [CIP-3](CIPS/cip-3.md) | OIDC Domain Attestation | Review | Reference | Internal | Ethereum Sepolia, Base Sepolia, Base Mainnet |
-| [CIP-4](CIPS/cip-4.md) | GIWA Dojang Verified Address Proof | Draft | PoC | None | GIWA Sepolia |
-| [CIP-5](CIPS/cip-5.md) | Korean Mobile ID Selective Disclosure Profile | Draft | Experimental | None | Base Sepolia |
+| [CIP-0](CIPS/cip-0.md) | CIP Process | — | Final | — | None |
+| [CIP-1](CIPS/cip-1.md) | Coinbase KYC Attestation | 2 | Review | Reference | Internal |
+| [CIP-2](CIPS/cip-2.md) | Coinbase Country Predicate | 2 | Review | Reference | Internal |
+| [CIP-3](CIPS/cip-3.md) | OIDC Domain Attestation | 2 | Review | Reference | Internal |
+| [CIP-4](CIPS/cip-4.md) | GIWA Dojang Verified Address Proof | 2 | Draft | PoC | None |
+| [CIP-5](CIPS/cip-5.md) | Korean Mobile ID Selective Disclosure Profile | Pending | Draft | Experimental | None |
+| [CIP-6](CIPS/cip-6.md) | Human Passport Score Predicate | 1 | Draft | Reference | None |
+
+CIP-5 continues in KProof: KOMSCO API integration application and approval are complete, and actual integration is being prepared. Its current proof profile is pending.
+
+CIP-1, CIP-2 and CIP-3 have `standard`, `android` and `android_factory` signer variants. CIP lifecycle, SDK support and signer variant availability are separate properties. See the [recorded deployments](docs/reference-deployments.md) for exact networks and artifacts.
 
 ## Reference implementations
 
-The current reference revision is [`28bbc303e04b732eb612d419b44dfd39d8a38a9a`](https://github.com/zkproofport/circuits/tree/28bbc303e04b732eb612d419b44dfd39d8a38a9a). Each CIP pins its own implementation path and deployment records.
+The current circuit reference revision for CIP-1–4 and CIP-6 is [`b20a037fa01ca6dd30103f9fba5ce53d9150a47d`](https://github.com/zkproofport/circuits/tree/b20a037fa01ca6dd30103f9fba5ce53d9150a47d). The [artifact snapshot](docs/reference-deployments.md) pins each package's ABI, VK hash and deployment records. Each revised CIP preserves an immutable link to its previous profile.
+
+The current profiles include signed Coinbase status observations, OIDC claim and provider-key checks, wallet request signatures and circuit-specific wallet nullifiers. [Shared verification profiles](docs/verification-profiles.md) distinguish circuit constraints from consumer policies and explain signer variants, compatibility and privacy semantics.
 
 Reference implementations are informative rather than normative unless a CIP explicitly states otherwise. A conforming implementation may use different implementation tooling as long as it preserves the statement, public/private input semantics, and any proof-system or verifier requirements defined by the CIP.
 
 ## How to contribute
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md), [CIP-0](CIPS/cip-0.md), and [cip-template.md](cip-template.md). New proposals should begin with a discussion of the credential source, trust assumptions, predicate, privacy goals, and known limitations.
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [CIP-0](CIPS/cip-0.md), and [cip-template.md](cip-template.md). New proposals should begin with a discussion of the credential source, trust assumptions, predicate, privacy goals, and profile boundaries.
 
 Shared guidance is available in:
 
 - [Design principles](docs/design-principles.md)
 - [Terminology](docs/terminology.md)
+- [Shared verification profiles](docs/verification-profiles.md)
+- [Reference artifacts and deployments](docs/reference-deployments.md)
 
 ## Related software
 
