@@ -46,11 +46,23 @@ Application or action context used to separate nullifiers or other domain-specif
 
 ## Nullifier
 
-A public pseudonymous value derived inside the circuit to support duplicate detection or controlled linkability. For wallet/email-derived nullifiers, a party holding candidate identifiers and the public context can recompute values and identify matches.
+A public pseudonymous value derived inside the circuit to support duplicate detection or controlled linkability. Direct-hash constructions permit matching known candidate values; wallet OPRF constructions additionally require the evaluator's secret key or an authorized evaluation. Exact rules are in [Nullifiers and Context](nullifiers.md).
 
 ## Profile version
 
 A version of a CIP's statement, trust assumptions, input semantics and verification requirements. It is independent of the CIP number, lifecycle and software release versions.
+
+## Circuit family
+
+Related predicates or tiers sharing a credential model within one CIP. Each has a canonical ID and verification artifact, and can have a distinct ABI. The metadata uses `circuit-ids`.
+
+## OPRF
+
+An oblivious pseudorandom function: an evaluator applies its secret key to a blinded input, allowing the client to obtain a keyed output. Wallet profiles prove correct evaluation and bind it to the authenticated wallet and requested context.
+
+## Policy commitment
+
+A public hash of requested conditions, such as KProof's condition/region sets or a TLS claim. The consumer recomputes it from its request; the circuit opens it and evaluates that policy privately.
 
 ## Signer variant
 

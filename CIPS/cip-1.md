@@ -7,8 +7,8 @@ maintainer: ZKProofport (@zkproofport)
 status: Review
 category: Identity
 created: 2026-02-13
-updated: 2026-11-01
-profile-version: 2
+updated: 2026-12-11
+profile-version: 3
 circuit-id: coinbase_attestation
 credential-source: Coinbase signed EIP-1559 attestation transaction and signed status observation
 circuit-language: Noir
@@ -18,119 +18,66 @@ security-review: Internal
 reference-implementation:
   repository: https://github.com/zkproofport/circuits
   path: coinbase-attestation-v2
-  revision: b20a037fa01ca6dd30103f9fba5ce53d9150a47d
+  revision: f863434173489e402de18c70dedc6cef651b2dea
 requires: []
 ---
 
 # CIP-1: Coinbase KYC Attestation
 
+
 ## Abstract
 
-CIP-1 profile 2 proves control of a wallet named by an authorized Coinbase attestation transaction, and that an accepted statement signer reported that wallet's Coinbase KYC attestation unrevoked at public `attested_at`. It binds the wallet's signature to a challenge or EIP-712 action. The wallet, transaction, signatures and attestation UID are private witness data; the request hashes, issuer root, scope, nullifier and observation time are public.
+CIP-1 profile 3 lets a wallet prove its Coinbase KYC attestation and authorize an application request while keeping the wallet address private. It combines an authorized Coinbase transaction, a signed observation of an unrevoked attestation, and a wallet OPRF nullifier for scoped duplicate detection.
 
-## Motivation and Scope
+## Credential and predicate
 
-Applications need evidence of a KYC-backed wallet without receiving the source transaction. Profile 2 adds a signed status observation, optional typed action authorization and a nullifier that is stable per wallet, circuit and scope.
+The signed EIP-1559 transaction targets Coinbase's attester `0x357458739F90461b99789350868CD7CF330Dd7EE` on Base and calls `attestAccount(address)`, selector `0x56feed5e`. The verified-account schema is `0xf8b05c79f090979bf4a80270aba232dff11a10d9ca55c4f88de95317970f0de9`.
 
-## Credential Source
+The circuit verifies the transaction signature and the recovered issuer's membership under public `signer_list_merkle_root`. Leaves are `keccak256(issuer_address[20])`; internal nodes hash the ordered 64-byte concatenation of their children, with a path of at most eight levels. The transaction's recipient wallet also signs the requested challenge or EIP-712 action.
 
-The transaction targets Coinbase's attester `0x357458739F90461b99789350868CD7CF330Dd7EE` and calls `attestAccount(address)`, selector `0x56feed5e`. The status statement names the Coinbase Verified Account schema `0xf8b05c79f090979bf4a80270aba232dff11a10d9ca55c4f88de95317970f0de9` on Base.
+A 225-byte status statement binds that wallet, schema, attester, UID, request digest and scope to public `attested_at`, with the revoked flag zero. The statement signer authenticates the credential's state at observation time. The [wallet request](../docs/verification-profiles.md#wallet-request-binding), [status observation](../docs/verification-profiles.md#wallet-status-observations) and [statement signer](../docs/verification-profiles.md#statement-signer-variants) sections are incorporated into this profile.
 
-## Trust Model
+## Public inputs
 
-The verifier accepts an authorized Coinbase transaction-signer Merkle root, Coinbase's issuance semantics, and the configured status-statement signer profile. The root's leaves are `keccak256(signer_address[20])`; parents are `keccak256(left[32] || right[32])` with path direction selected by leaf-index bits, at most eight processed levels.
+<!-- abi: coinbase_attestation_v2 -->
+| Offset | Field | Type | Fields |
+|---:|---|---|---:|
+| 0 | `signal_hash` | `[u8; 32]` | 32 |
+| 32 | `domain_separator` | `[u8; 32]` | 32 |
+| 64 | `action_hash` | `[u8; 32]` | 32 |
+| 96 | `signer_list_merkle_root` | `[u8; 32]` | 32 |
+| 128 | `oprf_key_hash` | `Field` | 1 |
+| 129 | `domain` | `Field` | 1 |
+| 130 | `scope` | `Field` | 1 |
+| 131 | `nullifier` | `Field` | 1 |
+| 132 | `attested_at` | `u64` | 1 |
+<!-- /abi -->
 
-The [shared signer profiles](../docs/verification-profiles.md#statement-signer-variants) are normative for the reference profile. `standard` accepts either the pinned Apple App Attest chain or the pinned server P-256 key, with the choice private. `android` and `android_factory` use separate circuits and verifiers. Accepted observers perform the credential lookup; the circuit authenticates their signed observation. Soundness also relies on secp256k1, the selected signer's cryptography, Keccak-256, SHA-256 and UltraHonk.
+Total: **133 public fields**. Arrays and scalars follow the [shared ABI encoding](../docs/verification-profiles.md#proof-interface).
 
-## Statement / Predicate
+The three request hashes identify the selected request mode. The Merkle root selects authorized transaction issuers. The four OPRF fields identify the evaluator key and context and publish the derived pseudonym. `attested_at` is the observation's Unix time in seconds.
 
-A valid proof establishes that:
+## Private inputs
 
-1. The private wallet address is derived from the supplied secp256k1 public key, which signed the request using the [exclusive EIP-191/EIP-712 modes](../docs/verification-profiles.md#wallet-request-signatures).
-2. A private EIP-1559 transaction has a valid signature under a key whose address belongs to the public issuer root.
-3. The transaction targets the Coinbase attester, invokes `attestAccount(address)`, and names that wallet.
-4. An accepted signer signed the [225-byte status statement](../docs/verification-profiles.md#coinbase-status-statements), with this circuit's tag, wallet, public time, KYC schema, attester, `revoked = 0`, wallet-signed request digest and scope.
-5. The public nullifier equals the derivation below.
+The witness contains the wallet address and secp256k1 key/signature, raw transaction and length, issuer Merkle path, 225-byte status statement and its signer witnesses, and the seven OPRF response/blinding fields. The transaction buffer holds up to 300 bytes. Signer variants use their corresponding certificate and assertion witnesses.
 
-The statement signature covers the attestation UID. Associating that UID with the observed credential is the statement signer's responsibility.
+## Nullifier and acceptance
 
-## Public Inputs
+The [wallet OPRF construction](../docs/nullifiers.md#wallet-oprf) is normative. A consumer MUST verify the selected artifact, pin the issuer root and OPRF key, compare domain/scope and request hashes, and apply an observation-age policy. Nullifier reuse is handled by the application's duplicate store.
 
-The following order is the reference ABI: **193 field elements**, one per byte except the scalar time.
-
-| Offset | Field | Type | Meaning |
-|---:|---|---|---|
-| 0 | `signal_hash` | `[u8; 32]` | EIP-191 challenge; zero in action mode |
-| 32 | `domain_separator` | `[u8; 32]` | EIP-712 domain; zero in challenge mode |
-| 64 | `action_hash` | `[u8; 32]` | EIP-712 hashStruct; zero in challenge mode |
-| 96 | `signer_list_merkle_root` | `[u8; 32]` | Authorized Coinbase transaction signers |
-| 128 | `scope` | `[u8; 32]` | Application context |
-| 160 | `nullifier` | `[u8; 32]` | Wallet/circuit/scope pseudonym |
-| 192 | `attested_at` | `u64` | Status observation time, Unix seconds |
-
-## Private Inputs
-
-| Field | Type / role |
-|---|---|
-| `user_address` | `[u8; 20]` |
-| `user_signature` | `[u8; 64]`, secp256k1 `r || s` |
-| `user_pubkey_x`, `user_pubkey_y` | `[u8; 32]` each |
-| `raw_transaction`, `tx_length` | `[u8; 300]` and `u32`; padded transaction and actual length |
-| `coinbase_attester_pubkey_x`, `coinbase_attester_pubkey_y` | `[u8; 32]` each; transaction signer key |
-| `coinbase_signer_merkle_proof` | `[[u8; 32]; 8]` |
-| `coinbase_signer_leaf_index`, `merkle_proof_depth` | `u32` each; membership witness |
-| `client_data` | `[u8; 225]`, signed status statement |
-| Statement signer witness | Signature and certificate/verdict inputs for the selected [variant](../docs/verification-profiles.md#statement-signer-variants) |
-
-Exact variant-specific witness names, sizes and order are defined by each pinned package ABI linked in the deployment snapshot.
-
-## Nullifier and Domain Separation
-
-```text
-circuit_tag = keccak256(utf8("coinbase_attestation"))
-nullifier   = keccak256(keccak256(user_address[20] || circuit_tag[32]) || scope[32])
-```
-
-The tag is compiled in. Signal, action, observation time and signer variant do not change the nullifier. This establishes one value per wallet/circuit/scope. Applications manage nullifier storage and duplicate detection. [Privacy and linkability](../docs/verification-profiles.md#privacy-and-linkability) describes the identifier semantics.
-
-## Freshness and Revocation
-
-The circuit authenticates `revoked = 0` at the signed observation time. The verifier MUST apply its clock and freshness policy when accepting that observation; later state changes are handled through a new observation. The reference SDK allows times no more than 900 seconds old or 300 seconds ahead; these are deployment policy values, not circuit constraints.
-
-## Verification Logic and Conformance
-
-A conforming prover MUST establish the predicate and preserve the public/private input and nullifier semantics. A conforming consumer MUST select an approved profile/variant and VK or verifier, check the issuer root, expected scope and request digest, enforce freshness and application replay policy, and verify the proof. The verifier or VK MUST come from the consumer's approved configuration. See [consumer requirements](../docs/verification-profiles.md#consumer-verification).
+The wallet and UID stay private in the proof. The observer sees the credential it authenticates; evaluator and verifier visibility follow the shared privacy and OPRF rules.
 
 ## Compatibility
 
-This profile supersedes the [historical profile-1 text](https://github.com/zkproofport/CIPs/blob/446ecec86fd06928aa4f38490218d935fbcdead3/CIPS/cip-1.md). The old `coinbase-attestation` package remains historical source: its 128-input proof has no signed status observation. The canonical integration ID remains `coinbase_attestation`, while the current standard package is `coinbase-attestation-v2`.
+Profile 3 replaces profile 2's direct wallet hash with the OPRF construction and introduces its key/domain/scope fields. It requires new verification artifacts and a new nullifier namespace. The canonical ID remains `coinbase_attestation`. [Profile 2](https://github.com/zkproofport/CIPs/blob/423b5c63114c6afc1440e17ce1893796650b3bb9/CIPS/cip-1.md) remains the specification for earlier proofs.
 
-Public-input layout, witness, VK, verifier and nullifier derivation change. Consumers identify v1 and v2 separately. Existing identity/nullifier records are migrated using an explicit association policy because the derivations differ.
+## Reference implementation
 
-## Profile Scope
+- [Standard circuit](https://github.com/zkproofport/circuits/blob/f863434173489e402de18c70dedc6cef651b2dea/coinbase-attestation-v2/src/main.nr), with Android RKP and Android factory variants.
+- [Shared Coinbase implementation](https://github.com/zkproofport/circuits/tree/f863434173489e402de18c70dedc6cef651b2dea/coinbase-v2-libs) and its tests cover transaction, status-binding and request checks.
+- [Pinned ABIs, VKs and deployment records](../docs/reference-deployments.md#cip-1).
 
-The credential-state evidence is a signed observation. Transaction inclusion, finality and EAS storage proofs are outside this profile. EIP-712 action contents, nonce and expiry are defined and checked by the consumer. The nullifier identifies a wallet within a circuit and scope; shared [privacy and linkability semantics](../docs/verification-profiles.md#privacy-and-linkability) cover candidate matching and data visible to provers and observers.
-
-## Reference Implementation
-
-- Revision: [b20a037fa01ca6dd30103f9fba5ce53d9150a47d](https://github.com/zkproofport/circuits/tree/b20a037fa01ca6dd30103f9fba5ce53d9150a47d).
-- Circuit: [coinbase-attestation-v2/src/main.nr](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/coinbase-attestation-v2/src/main.nr).
-- Packages, VK SHA-256 hashes and recorded deployments: [reference deployments](../docs/reference-deployments.md#cip-1).
-- Proof encoding and build versions: [verification profiles](../docs/verification-profiles.md#proof-encoding-and-artifact-identity).
-
-## Test Vectors
-
-Fixture generation: [scripts/coinbase-attestation-v2/make-fixtures.sh](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/scripts/coinbase-attestation-v2/make-fixtures.sh); real-anchor checks: [scripts/coinbase-attestation-v2/real-anchors-check.sh](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/scripts/coinbase-attestation-v2/real-anchors-check.sh); mutation checks: [scripts/coinbase-attestation-v2/mutation-check.sh](https://github.com/zkproofport/circuits/blob/b20a037fa01ca6dd30103f9fba5ce53d9150a47d/scripts/coinbase-attestation-v2/mutation-check.sh). Variant signer tests are linked in the shared profile.
-
-The linked sources provide reproducible fixtures and verification cases. Synthetic test anchors are scoped to those fixtures; deployments use the approved anchors for their profile.
-
-## Security Review
-
-`Internal`. Review status follows the definitions in [CIP-0](cip-0.md#independent-metadata).
-
-## Attribution
-
-CIP-1 was introduced by hsy822. The reference implementation is maintained by ZKProofport.
+A conforming implementation preserves the predicate and consumer comparisons above; source organization and prover transport may differ.
 
 ## License
 

@@ -1,0 +1,1743 @@
+{
+  "as_of": "2026-12-11",
+  "sources": {
+    "circuits": {
+      "repository": "zkproofport/circuits",
+      "revision": "f863434173489e402de18c70dedc6cef651b2dea"
+    },
+    "proofport-app-sdk": {
+      "repository": "zkproofport/proofport-app-sdk",
+      "revision": "9f0d22fdf6ebefe2198d01460c81d38c8664a1f7"
+    },
+    "kproof": {
+      "repository": "masselabs/kproof",
+      "revision": "2d70dfc57f85876b97aba8042c9efcbcfb7acbe5"
+    }
+  },
+  "packages": [
+    {
+      "cip": 1,
+      "circuit_id": "coinbase_attestation",
+      "package_name": "coinbase_attestation_v2_android",
+      "variant": "android",
+      "repository": "circuits",
+      "path": "coinbase-attestation-v2-android",
+      "abi": "coinbase-attestation-v2-android/target/coinbase_attestation_v2_android.json",
+      "vk": "coinbase-attestation-v2-android/target/vk/vk",
+      "vk_sha256": "81e5fda30e8aeb076f7f2e24bdccbee1a268fa5fdbaf2689b5f7eaa8cd5248b8",
+      "public_input_count": 133,
+      "public_inputs": [
+        {
+          "name": "signal_hash",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "domain_separator",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "action_hash",
+          "offset": 64,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "signer_list_merkle_root",
+          "offset": 96,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "oprf_key_hash",
+          "offset": 128,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "domain",
+          "offset": 129,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "scope",
+          "offset": 130,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "nullifier",
+          "offset": 131,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "attested_at",
+          "offset": 132,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 1,
+          "address": "0x099bacd621d896d9b7618d8e7ec330ae7867c117",
+          "record": "broadcast/DeployCoinbaseAttestationV2Android.s.sol/1/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 11155111,
+          "address": "0x6238395267684550b382291e9172470705a1a94a",
+          "record": "broadcast/DeployCoinbaseAttestationV2Android.s.sol/11155111/run-latest.json",
+          "compatibility": "current"
+        },
+        {
+          "chain_id": 8453,
+          "address": "0x836d8b0fd01bed4e34220ebcee6d63265951fbf9",
+          "record": "broadcast/DeployCoinbaseAttestationV2Android.s.sol/8453/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 84532,
+          "address": "0x551af332b494658ece6124c1a5c48202c0580e28",
+          "record": "broadcast/DeployCoinbaseAttestationV2Android.s.sol/84532/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 1,
+      "circuit_id": "coinbase_attestation",
+      "package_name": "coinbase_attestation_v2_android_factory",
+      "variant": "android_factory",
+      "repository": "circuits",
+      "path": "coinbase-attestation-v2-android-factory",
+      "abi": "coinbase-attestation-v2-android-factory/target/coinbase_attestation_v2_android_factory.json",
+      "vk": "coinbase-attestation-v2-android-factory/target/vk/vk",
+      "vk_sha256": "feeb0418e4541aee8e25952440584f4d804d37d5e799bda096dd5eebfd15a54e",
+      "public_input_count": 133,
+      "public_inputs": [
+        {
+          "name": "signal_hash",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "domain_separator",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "action_hash",
+          "offset": 64,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "signer_list_merkle_root",
+          "offset": 96,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "oprf_key_hash",
+          "offset": 128,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "domain",
+          "offset": 129,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "scope",
+          "offset": 130,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "nullifier",
+          "offset": 131,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "attested_at",
+          "offset": 132,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 1,
+          "address": "0x5798eee099da12eeb995ad6a09a8ab87c240b72b",
+          "record": "broadcast/DeployCoinbaseAttestationV2AndroidFactory.s.sol/1/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 11155111,
+          "address": "0xeaf299f32dfb1c33fdde7cd4a13fd61306d25b26",
+          "record": "broadcast/DeployCoinbaseAttestationV2AndroidFactory.s.sol/11155111/run-latest.json",
+          "compatibility": "current"
+        },
+        {
+          "chain_id": 8453,
+          "address": "0x87d9a66cacac95b2bc43bac8e610c59acb67c5e0",
+          "record": "broadcast/DeployCoinbaseAttestationV2AndroidFactory.s.sol/8453/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 84532,
+          "address": "0xe0982a6ecffc0ef1bd43d1d8bfe8c5089f3ff5bd",
+          "record": "broadcast/DeployCoinbaseAttestationV2AndroidFactory.s.sol/84532/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 1,
+      "circuit_id": "coinbase_attestation",
+      "package_name": "coinbase_attestation_v2",
+      "variant": "standard",
+      "repository": "circuits",
+      "path": "coinbase-attestation-v2",
+      "abi": "coinbase-attestation-v2/target/coinbase_attestation_v2.json",
+      "vk": "coinbase-attestation-v2/target/vk/vk",
+      "vk_sha256": "2f94e0907a60230dd42de5ffff7ad689772b27a32e970e94b03c8963c9177ba5",
+      "public_input_count": 133,
+      "public_inputs": [
+        {
+          "name": "signal_hash",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "domain_separator",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "action_hash",
+          "offset": 64,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "signer_list_merkle_root",
+          "offset": 96,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "oprf_key_hash",
+          "offset": 128,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "domain",
+          "offset": 129,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "scope",
+          "offset": 130,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "nullifier",
+          "offset": 131,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "attested_at",
+          "offset": 132,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 1,
+          "address": "0x0e458610bd79893a0855c8f90ceded70cf7553b6",
+          "record": "broadcast/DeployCoinbaseAttestationV2.s.sol/1/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 11155111,
+          "address": "0x42972771718ef5096f884da45e53dd7fa54d4180",
+          "record": "broadcast/DeployCoinbaseAttestationV2.s.sol/11155111/run-latest.json",
+          "compatibility": "current"
+        },
+        {
+          "chain_id": 8453,
+          "address": "0x6fc22d3576fb70457d1529b3f70f711a3cba7a7f",
+          "record": "broadcast/DeployCoinbaseAttestationV2.s.sol/8453/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 84532,
+          "address": "0xe78fcdc7562ce3afceadaf29f4b8b96dc997c01a",
+          "record": "broadcast/DeployCoinbaseAttestationV2.s.sol/84532/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 2,
+      "circuit_id": "coinbase_country_attestation",
+      "package_name": "coinbase_country_attestation_v2_android",
+      "variant": "android",
+      "repository": "circuits",
+      "path": "coinbase-country-attestation-v2-android",
+      "abi": "coinbase-country-attestation-v2-android/target/coinbase_country_attestation_v2_android.json",
+      "vk": "coinbase-country-attestation-v2-android/target/vk/vk",
+      "vk_sha256": "328809a0a0b25b973688218ea48f9bf01ed896d322610328cd6d00ef601aeaeb",
+      "public_input_count": 155,
+      "public_inputs": [
+        {
+          "name": "signal_hash",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "domain_separator",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "action_hash",
+          "offset": 64,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "signer_list_merkle_root",
+          "offset": 96,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "country_list",
+          "offset": 128,
+          "fields": 20,
+          "type": "[[u8; 2]; 10]"
+        },
+        {
+          "name": "country_list_length",
+          "offset": 148,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "is_included",
+          "offset": 149,
+          "fields": 1,
+          "type": "bool"
+        },
+        {
+          "name": "oprf_key_hash",
+          "offset": 150,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "domain",
+          "offset": 151,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "scope",
+          "offset": 152,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "nullifier",
+          "offset": 153,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "attested_at",
+          "offset": 154,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 1,
+          "address": "0xc0255ef1eb2a77e441a4745df9b61859e586ae83",
+          "record": "broadcast/DeployCoinbaseCountryAttestationV2Android.s.sol/1/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 11155111,
+          "address": "0x1e34e8057809e76639da74e432ca481f0622fcc0",
+          "record": "broadcast/DeployCoinbaseCountryAttestationV2Android.s.sol/11155111/run-latest.json",
+          "compatibility": "current"
+        },
+        {
+          "chain_id": 8453,
+          "address": "0xb57182062141f59ddbb98da73764ec1676689832",
+          "record": "broadcast/DeployCoinbaseCountryAttestationV2Android.s.sol/8453/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 84532,
+          "address": "0x8e86cc23c908792ad4f2eb1df9a485a518eeea0e",
+          "record": "broadcast/DeployCoinbaseCountryAttestationV2Android.s.sol/84532/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 2,
+      "circuit_id": "coinbase_country_attestation",
+      "package_name": "coinbase_country_attestation_v2_android_factory",
+      "variant": "android_factory",
+      "repository": "circuits",
+      "path": "coinbase-country-attestation-v2-android-factory",
+      "abi": "coinbase-country-attestation-v2-android-factory/target/coinbase_country_attestation_v2_android_factory.json",
+      "vk": "coinbase-country-attestation-v2-android-factory/target/vk/vk",
+      "vk_sha256": "571c5217ec8440d709adfe8ee26d4bf7d1dbd8dbf36ab5a33d0458979f8751d1",
+      "public_input_count": 155,
+      "public_inputs": [
+        {
+          "name": "signal_hash",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "domain_separator",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "action_hash",
+          "offset": 64,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "signer_list_merkle_root",
+          "offset": 96,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "country_list",
+          "offset": 128,
+          "fields": 20,
+          "type": "[[u8; 2]; 10]"
+        },
+        {
+          "name": "country_list_length",
+          "offset": 148,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "is_included",
+          "offset": 149,
+          "fields": 1,
+          "type": "bool"
+        },
+        {
+          "name": "oprf_key_hash",
+          "offset": 150,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "domain",
+          "offset": 151,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "scope",
+          "offset": 152,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "nullifier",
+          "offset": 153,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "attested_at",
+          "offset": 154,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 1,
+          "address": "0xeab893ce6cc1e0d149fba880595038e48430a25e",
+          "record": "broadcast/DeployCoinbaseCountryAttestationV2AndroidFactory.s.sol/1/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 11155111,
+          "address": "0x4857ca327be7ea2b6c34aef6fbf38d13273b81b8",
+          "record": "broadcast/DeployCoinbaseCountryAttestationV2AndroidFactory.s.sol/11155111/run-latest.json",
+          "compatibility": "current"
+        },
+        {
+          "chain_id": 8453,
+          "address": "0x1f2975abd0711cf6b98084829e04712ee105d8f7",
+          "record": "broadcast/DeployCoinbaseCountryAttestationV2AndroidFactory.s.sol/8453/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 84532,
+          "address": "0x26d4cfae6654c31d10d669c0ebc6428802adf9d0",
+          "record": "broadcast/DeployCoinbaseCountryAttestationV2AndroidFactory.s.sol/84532/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 2,
+      "circuit_id": "coinbase_country_attestation",
+      "package_name": "coinbase_country_attestation_v2",
+      "variant": "standard",
+      "repository": "circuits",
+      "path": "coinbase-country-attestation-v2",
+      "abi": "coinbase-country-attestation-v2/target/coinbase_country_attestation_v2.json",
+      "vk": "coinbase-country-attestation-v2/target/vk/vk",
+      "vk_sha256": "effbd7e08516cd97aa71a7c0feef73b50a7295c4a8efffbcb500177080fdeb82",
+      "public_input_count": 155,
+      "public_inputs": [
+        {
+          "name": "signal_hash",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "domain_separator",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "action_hash",
+          "offset": 64,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "signer_list_merkle_root",
+          "offset": 96,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "country_list",
+          "offset": 128,
+          "fields": 20,
+          "type": "[[u8; 2]; 10]"
+        },
+        {
+          "name": "country_list_length",
+          "offset": 148,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "is_included",
+          "offset": 149,
+          "fields": 1,
+          "type": "bool"
+        },
+        {
+          "name": "oprf_key_hash",
+          "offset": 150,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "domain",
+          "offset": 151,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "scope",
+          "offset": 152,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "nullifier",
+          "offset": 153,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "attested_at",
+          "offset": 154,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 1,
+          "address": "0xcd23a61d194d3b00906c49457774cb7e207ccc7b",
+          "record": "broadcast/DeployCoinbaseCountryAttestationV2.s.sol/1/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 11155111,
+          "address": "0xbcc01efce38cda8f4ffed8eb5260810545ab0206",
+          "record": "broadcast/DeployCoinbaseCountryAttestationV2.s.sol/11155111/run-latest.json",
+          "compatibility": "current"
+        },
+        {
+          "chain_id": 8453,
+          "address": "0x509dee10cc1578361b450fed7475ea3bd69c6e8d",
+          "record": "broadcast/DeployCoinbaseCountryAttestationV2.s.sol/8453/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 84532,
+          "address": "0xe88033179576869c8730160ecbfaa7e5b2c1a4a9",
+          "record": "broadcast/DeployCoinbaseCountryAttestationV2.s.sol/84532/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 3,
+      "circuit_id": "oidc_domain_attestation",
+      "package_name": "oidc_domain_attestation_android",
+      "variant": "android",
+      "repository": "circuits",
+      "path": "oidc-domain-attestation-android",
+      "abi": "oidc-domain-attestation-android/target/oidc_domain_attestation_android.json",
+      "vk": "oidc-domain-attestation-android/target/vk/vk",
+      "vk_sha256": "a2901bac6e84fb4057bf69785c847dd3a2caa1e3abf6276df5c038d8b7a5bdbe",
+      "public_input_count": 214,
+      "public_inputs": [
+        {
+          "name": "pubkey_modulus_limbs",
+          "offset": 0,
+          "fields": 18,
+          "type": "[u128; 18]"
+        },
+        {
+          "name": "domain",
+          "offset": 18,
+          "fields": 65,
+          "type": "{storage: [u8; 64], len: u32}"
+        },
+        {
+          "name": "scope",
+          "offset": 83,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "nullifier",
+          "offset": 115,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "provider",
+          "offset": 147,
+          "fields": 1,
+          "type": "u8"
+        },
+        {
+          "name": "aud_hash",
+          "offset": 148,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "nonce_mode",
+          "offset": 180,
+          "fields": 1,
+          "type": "u8"
+        },
+        {
+          "name": "nonce_binding",
+          "offset": 181,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "now",
+          "offset": 213,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 1,
+          "address": "0x6f36db49fd28ae37475dbcf216ab5d700c6dbca0",
+          "record": "broadcast/DeployOidcDomainAttestationAndroid.s.sol/1/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 11155111,
+          "address": "0x87e6096c71c7e3b987b544b5f036cb2da1fb81ba",
+          "record": "broadcast/DeployOidcDomainAttestationAndroid.s.sol/11155111/run-latest.json",
+          "compatibility": "current"
+        },
+        {
+          "chain_id": 8453,
+          "address": "0x3d99a36b39231bc35f6e840f18ac443bf5d229de",
+          "record": "broadcast/DeployOidcDomainAttestationAndroid.s.sol/8453/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 84532,
+          "address": "0x31fea05b9fa197b591d66cff0fef5698e6a5d9c0",
+          "record": "broadcast/DeployOidcDomainAttestationAndroid.s.sol/84532/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 3,
+      "circuit_id": "oidc_domain_attestation",
+      "package_name": "oidc_domain_attestation_android_factory",
+      "variant": "android_factory",
+      "repository": "circuits",
+      "path": "oidc-domain-attestation-android-factory",
+      "abi": "oidc-domain-attestation-android-factory/target/oidc_domain_attestation_android_factory.json",
+      "vk": "oidc-domain-attestation-android-factory/target/vk/vk",
+      "vk_sha256": "2c89dbad40314bc04420a2a19cf365b46a4f93d3e147a0210e7d7efb02ce1992",
+      "public_input_count": 214,
+      "public_inputs": [
+        {
+          "name": "pubkey_modulus_limbs",
+          "offset": 0,
+          "fields": 18,
+          "type": "[u128; 18]"
+        },
+        {
+          "name": "domain",
+          "offset": 18,
+          "fields": 65,
+          "type": "{storage: [u8; 64], len: u32}"
+        },
+        {
+          "name": "scope",
+          "offset": 83,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "nullifier",
+          "offset": 115,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "provider",
+          "offset": 147,
+          "fields": 1,
+          "type": "u8"
+        },
+        {
+          "name": "aud_hash",
+          "offset": 148,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "nonce_mode",
+          "offset": 180,
+          "fields": 1,
+          "type": "u8"
+        },
+        {
+          "name": "nonce_binding",
+          "offset": 181,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "now",
+          "offset": 213,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 1,
+          "address": "0xe60947dd3b01586eb26e9cea647f059557ec2880",
+          "record": "broadcast/DeployOidcDomainAttestationAndroidFactory.s.sol/1/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 11155111,
+          "address": "0x481533c79a668af14ba6880b2c5c0040f2b4a390",
+          "record": "broadcast/DeployOidcDomainAttestationAndroidFactory.s.sol/11155111/run-latest.json",
+          "compatibility": "current"
+        },
+        {
+          "chain_id": 8453,
+          "address": "0x1b8e60db8b51015cdb1983f64c1210ac40d8f532",
+          "record": "broadcast/DeployOidcDomainAttestationAndroidFactory.s.sol/8453/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 84532,
+          "address": "0xaef0af1b129035b6ceef40241fd75871d15a5f41",
+          "record": "broadcast/DeployOidcDomainAttestationAndroidFactory.s.sol/84532/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 3,
+      "circuit_id": "oidc_domain_attestation",
+      "package_name": "oidc_domain_attestation",
+      "variant": "standard",
+      "repository": "circuits",
+      "path": "oidc-domain-attestation",
+      "abi": "oidc-domain-attestation/target/oidc_domain_attestation.json",
+      "vk": "oidc-domain-attestation/target/vk/vk",
+      "vk_sha256": "ab05fcccc0fb471d06655dc6d7d325903b4b7d76e084abcaafd00e37b140b278",
+      "public_input_count": 214,
+      "public_inputs": [
+        {
+          "name": "pubkey_modulus_limbs",
+          "offset": 0,
+          "fields": 18,
+          "type": "[u128; 18]"
+        },
+        {
+          "name": "domain",
+          "offset": 18,
+          "fields": 65,
+          "type": "{storage: [u8; 64], len: u32}"
+        },
+        {
+          "name": "scope",
+          "offset": 83,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "nullifier",
+          "offset": 115,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "provider",
+          "offset": 147,
+          "fields": 1,
+          "type": "u8"
+        },
+        {
+          "name": "aud_hash",
+          "offset": 148,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "nonce_mode",
+          "offset": 180,
+          "fields": 1,
+          "type": "u8"
+        },
+        {
+          "name": "nonce_binding",
+          "offset": 181,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "now",
+          "offset": 213,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 1,
+          "address": "0xb07e18566db63bb0b4cb72896699e94faa078fcd",
+          "record": "broadcast/DeployOidcDomainAttestation.s.sol/1/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 11155111,
+          "address": "0x4253eef617ee2d1fc4e551f448fbfdaaaeb9fc90",
+          "record": "broadcast/DeployOidcDomainAttestation.s.sol/11155111/run-latest.json",
+          "compatibility": "current"
+        },
+        {
+          "chain_id": 8453,
+          "address": "0xf1aa88ad844bfd1dc552526a67f5980aad4e7f35",
+          "record": "broadcast/DeployOidcDomainAttestation.s.sol/8453/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 84532,
+          "address": "0x14a2241b0a24679825befaaa562d4a204262d84f",
+          "record": "broadcast/DeployOidcDomainAttestation.s.sol/84532/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 4,
+      "circuit_id": "giwa_attestation",
+      "package_name": "giwa_attestation_v2_android",
+      "variant": "android",
+      "repository": "circuits",
+      "path": "giwa-attestation-v2-android",
+      "abi": "giwa-attestation-v2-android/target/giwa_attestation_v2_android.json",
+      "vk": "giwa-attestation-v2-android/target/vk/vk",
+      "vk_sha256": "97f856246cf5082c2cc826c8b526a9851f490c434c7af743f4b1e52ca7294bfd",
+      "public_input_count": 133,
+      "public_inputs": [
+        {
+          "name": "signal_hash",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "domain_separator",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "action_hash",
+          "offset": 64,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "signer_list_merkle_root",
+          "offset": 96,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "oprf_key_hash",
+          "offset": 128,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "domain",
+          "offset": 129,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "scope",
+          "offset": 130,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "nullifier",
+          "offset": 131,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "attested_at",
+          "offset": 132,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 91342,
+          "address": "0x428074597be3d784535e40f9b1cdfe048af57f03",
+          "record": "broadcast/DeployGiwaAttestationV2Android.s.sol/91342/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 4,
+      "circuit_id": "giwa_attestation",
+      "package_name": "giwa_attestation_v2_android_factory",
+      "variant": "android_factory",
+      "repository": "circuits",
+      "path": "giwa-attestation-v2-android-factory",
+      "abi": "giwa-attestation-v2-android-factory/target/giwa_attestation_v2_android_factory.json",
+      "vk": "giwa-attestation-v2-android-factory/target/vk/vk",
+      "vk_sha256": "13abc6d055880898832e9f07c609f84b91d0a1c2f0398f28da21f47e40947813",
+      "public_input_count": 133,
+      "public_inputs": [
+        {
+          "name": "signal_hash",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "domain_separator",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "action_hash",
+          "offset": 64,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "signer_list_merkle_root",
+          "offset": 96,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "oprf_key_hash",
+          "offset": 128,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "domain",
+          "offset": 129,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "scope",
+          "offset": 130,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "nullifier",
+          "offset": 131,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "attested_at",
+          "offset": 132,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 91342,
+          "address": "0x465fab030d82241bd95268704537a782b8109807",
+          "record": "broadcast/DeployGiwaAttestationV2AndroidFactory.s.sol/91342/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 4,
+      "circuit_id": "giwa_attestation",
+      "package_name": "giwa_attestation_v2",
+      "variant": "standard",
+      "repository": "circuits",
+      "path": "giwa-attestation-v2",
+      "abi": "giwa-attestation-v2/target/giwa_attestation_v2.json",
+      "vk": "giwa-attestation-v2/target/vk/vk",
+      "vk_sha256": "bcf9ab9b6225d6cc1fb4afd34c76335ff34ccc6349e68f934764295f02792cd8",
+      "public_input_count": 133,
+      "public_inputs": [
+        {
+          "name": "signal_hash",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "domain_separator",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "action_hash",
+          "offset": 64,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "signer_list_merkle_root",
+          "offset": 96,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "oprf_key_hash",
+          "offset": 128,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "domain",
+          "offset": 129,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "scope",
+          "offset": 130,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "nullifier",
+          "offset": 131,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "attested_at",
+          "offset": 132,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 91342,
+          "address": "0x55e7b9d9f2e9ac0080b668514ee01f15b686bfce",
+          "record": "broadcast/DeployGiwaAttestationV2.s.sol/91342/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 5,
+      "circuit_id": "mdl_kr_age",
+      "package_name": "mdl_kr_age",
+      "variant": "age",
+      "repository": "kproof",
+      "path": "circuits/mdl/kr-age",
+      "abi": "circuits/mdl/kr-age/target/mdl_kr_age.json",
+      "vk": "circuits/mdl/kr-age/target/vk/vk",
+      "vk_sha256": "bb8beb83f1a0bc6149e3a31222fd043713b616b0085223acb451dcd12383342d",
+      "public_input_count": 131,
+      "public_inputs": [
+        {
+          "name": "scope",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "nullifier_name_birth",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "condition_set",
+          "offset": 64,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "nullifier_holder",
+          "offset": 96,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "issuer_root",
+          "offset": 128,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "valid_on",
+          "offset": 129,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "status_key",
+          "offset": 130,
+          "fields": 1,
+          "type": "Field"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 91342,
+          "address": "0x706c638844b71704c6599d7a5451dfc444ade00f",
+          "record": "circuits/deployments/giwa-sepolia/mdl_kr_age.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 5,
+      "circuit_id": "mdl_kr_ownership",
+      "package_name": "mdl_kr_ownership",
+      "variant": "ownership",
+      "repository": "kproof",
+      "path": "circuits/mdl/kr-ownership",
+      "abi": "circuits/mdl/kr-ownership/target/mdl_kr_ownership.json",
+      "vk": "circuits/mdl/kr-ownership/target/vk/vk",
+      "vk_sha256": "9e0bf64ef7e8225818c6a1e8c96b9f55d44da329e122da802969f1689964ae34",
+      "public_input_count": 132,
+      "public_inputs": [
+        {
+          "name": "scope",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "nullifier_name_birth",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "disclose_flags",
+          "offset": 64,
+          "fields": 1,
+          "type": "u8"
+        },
+        {
+          "name": "owner_commit",
+          "offset": 65,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "nullifier_holder",
+          "offset": 97,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "issuer_root",
+          "offset": 129,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "valid_on",
+          "offset": 130,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "status_key",
+          "offset": 131,
+          "fields": 1,
+          "type": "Field"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 91342,
+          "address": "0x17ed7935981ee1aa78fd56f792fed5feed8b367a",
+          "record": "circuits/deployments/giwa-sepolia/mdl_kr_ownership.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 5,
+      "circuit_id": "mdl_kr_region",
+      "package_name": "mdl_kr_region",
+      "variant": "region",
+      "repository": "kproof",
+      "path": "circuits/mdl/kr-region",
+      "abi": "circuits/mdl/kr-region/target/mdl_kr_region.json",
+      "vk": "circuits/mdl/kr-region/target/vk/vk",
+      "vk_sha256": "40be0a59adf9970f1771227c9fa311b214b722655b65566d49bd0b8da31dec6f",
+      "public_input_count": 131,
+      "public_inputs": [
+        {
+          "name": "scope",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "nullifier_name_birth",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "region_set",
+          "offset": 64,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "nullifier_holder",
+          "offset": 96,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "issuer_root",
+          "offset": 128,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "valid_on",
+          "offset": 129,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "status_key",
+          "offset": 130,
+          "fields": 1,
+          "type": "Field"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 91342,
+          "address": "0x75b568a3aad541e172312d0f2c24614a7055c9f6",
+          "record": "circuits/deployments/giwa-sepolia/mdl_kr_region.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 6,
+      "circuit_id": "human_passport_score",
+      "package_name": "human_passport_score",
+      "variant": "standard",
+      "repository": "circuits",
+      "path": "human-passport-score",
+      "abi": "human-passport-score/target/human_passport_score.json",
+      "vk": "human-passport-score/target/vk/vk",
+      "vk_sha256": "55c55d329e300044527914c5e14e571b4d40d85769a6735b36f8bd47f0065667",
+      "public_input_count": 135,
+      "public_inputs": [
+        {
+          "name": "signal_hash",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "domain_separator",
+          "offset": 32,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "action_hash",
+          "offset": 64,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "signer_list_merkle_root",
+          "offset": 96,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "oprf_key_hash",
+          "offset": 128,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "domain",
+          "offset": 129,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "scope",
+          "offset": 130,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "nullifier",
+          "offset": 131,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "min_score",
+          "offset": 132,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "scorer_id",
+          "offset": 133,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "now",
+          "offset": 134,
+          "fields": 1,
+          "type": "u64"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": [
+        {
+          "chain_id": 1,
+          "address": "0xbb8a7e058f86680ddcfe0df00e8f729ebcf27605",
+          "record": "broadcast/DeployHumanPassportScore.s.sol/1/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 11155111,
+          "address": "0x9904a8d852ddeabf7d9c8cf7116609da8e39c2eb",
+          "record": "broadcast/DeployHumanPassportScore.s.sol/11155111/run-latest.json",
+          "compatibility": "current"
+        },
+        {
+          "chain_id": 8453,
+          "address": "0x2d055c42a2b0c1024ac4aa83b4995fc8fd45662e",
+          "record": "broadcast/DeployHumanPassportScore.s.sol/8453/run-latest.json",
+          "compatibility": "superseded"
+        },
+        {
+          "chain_id": 84532,
+          "address": "0x223e372553739678365486a3ded05310b5bcbc0c",
+          "record": "broadcast/DeployHumanPassportScore.s.sol/84532/run-latest.json",
+          "compatibility": "current"
+        }
+      ]
+    },
+    {
+      "cip": 7,
+      "circuit_id": "zktls_notary_1k",
+      "package_name": "zktls_notary_1k",
+      "variant": "body 1k",
+      "repository": "circuits",
+      "path": "zktls-notary-1k",
+      "abi": "zktls-notary-1k/target/zktls_notary_1k.json",
+      "vk": "zktls-notary-1k/target/vk/vk",
+      "vk_sha256": "2e7d7f9fcfe7c8dee915f0df8a517d874f7187853309409c9b829a34c4d91a9d",
+      "public_input_count": 132,
+      "public_inputs": [
+        {
+          "name": "commitment",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "whole",
+          "offset": 32,
+          "fields": 1,
+          "type": "bool"
+        },
+        {
+          "name": "claim_hash",
+          "offset": 33,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "request_hash",
+          "offset": 65,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "proof_year",
+          "offset": 97,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "proof_month",
+          "offset": 98,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "proof_day",
+          "offset": 99,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "nullifier",
+          "offset": 100,
+          "fields": 32,
+          "type": "[u8; 32]"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": []
+    },
+    {
+      "cip": 7,
+      "circuit_id": "zktls_notary_2k",
+      "package_name": "zktls_notary_2k",
+      "variant": "body 2k",
+      "repository": "circuits",
+      "path": "zktls-notary-2k",
+      "abi": "zktls-notary-2k/target/zktls_notary_2k.json",
+      "vk": "zktls-notary-2k/target/vk/vk",
+      "vk_sha256": "3b3bfdf8715506f94229751d2ff4b95a833f398db8d2b0cf3d44ef9b0842ec15",
+      "public_input_count": 132,
+      "public_inputs": [
+        {
+          "name": "commitment",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "whole",
+          "offset": 32,
+          "fields": 1,
+          "type": "bool"
+        },
+        {
+          "name": "claim_hash",
+          "offset": 33,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "request_hash",
+          "offset": 65,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "proof_year",
+          "offset": 97,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "proof_month",
+          "offset": 98,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "proof_day",
+          "offset": 99,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "nullifier",
+          "offset": 100,
+          "fields": 32,
+          "type": "[u8; 32]"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": []
+    },
+    {
+      "cip": 7,
+      "circuit_id": "zktls_notary_4k",
+      "package_name": "zktls_notary_4k",
+      "variant": "body 4k",
+      "repository": "circuits",
+      "path": "zktls-notary-4k",
+      "abi": "zktls-notary-4k/target/zktls_notary_4k.json",
+      "vk": "zktls-notary-4k/target/vk/vk",
+      "vk_sha256": "1729d315b8b6a49040a2c875ed121671a37fb97580ca237dcbe0292ca55555c6",
+      "public_input_count": 132,
+      "public_inputs": [
+        {
+          "name": "commitment",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "whole",
+          "offset": 32,
+          "fields": 1,
+          "type": "bool"
+        },
+        {
+          "name": "claim_hash",
+          "offset": 33,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "request_hash",
+          "offset": 65,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "proof_year",
+          "offset": 97,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "proof_month",
+          "offset": 98,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "proof_day",
+          "offset": 99,
+          "fields": 1,
+          "type": "u32"
+        },
+        {
+          "name": "nullifier",
+          "offset": 100,
+          "fields": 32,
+          "type": "[u8; 32]"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": []
+    },
+    {
+      "cip": 7,
+      "circuit_id": "zktls_secret_header_2k",
+      "package_name": "zktls_secret_header_2k",
+      "variant": "header 2k",
+      "repository": "circuits",
+      "path": "zktls-secret-header-2k",
+      "abi": "zktls-secret-header-2k/target/zktls_secret_header_2k.json",
+      "vk": "zktls-secret-header-2k/target/vk/vk",
+      "vk_sha256": "33f5ac35a6dac6d9d37bca78208c6d2bb85e71a7db1917f261abeab5f4ab0ac4",
+      "public_input_count": 32,
+      "public_inputs": [
+        {
+          "name": "commitment",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": []
+    },
+    {
+      "cip": 7,
+      "circuit_id": "zktls_secret_header_512",
+      "package_name": "zktls_secret_header_512",
+      "variant": "header 512",
+      "repository": "circuits",
+      "path": "zktls-secret-header-512",
+      "abi": "zktls-secret-header-512/target/zktls_secret_header_512.json",
+      "vk": "zktls-secret-header-512/target/vk/vk",
+      "vk_sha256": "66a4a9fcf09704d1154b1d9d98aec0b234bca4932abc3faf0795b9cbb650c798",
+      "public_input_count": 32,
+      "public_inputs": [
+        {
+          "name": "commitment",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": []
+    },
+    {
+      "cip": null,
+      "circuit_id": "oprf_request_auth",
+      "package_name": "oprf_request_auth",
+      "variant": "request authentication",
+      "repository": "circuits",
+      "path": "oprf-request-auth",
+      "abi": "oprf-request-auth/target/oprf_request_auth.json",
+      "vk": "oprf-request-auth/target/vk/vk",
+      "vk_sha256": "e1ada3cccc5438183343f002db5a75caa2b9d63056737eea141f95c8f2a30455",
+      "public_input_count": 36,
+      "public_inputs": [
+        {
+          "name": "digest",
+          "offset": 0,
+          "fields": 32,
+          "type": "[u8; 32]"
+        },
+        {
+          "name": "domain",
+          "offset": 32,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "scope",
+          "offset": 33,
+          "fields": 1,
+          "type": "Field"
+        },
+        {
+          "name": "return",
+          "offset": 34,
+          "fields": 2,
+          "type": "{point: {x: Field, y: Field}}"
+        }
+      ],
+      "noir_version": "1.0.0+275d3ab1a5c916c6ea73e8d6b943f685f574500c",
+      "deployments": []
+    }
+  ]
+}

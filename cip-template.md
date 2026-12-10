@@ -8,20 +8,17 @@ status: Draft
 category: <Identity | Qualification | Financial | Social | Agent | Meta>
 created: <YYYY-MM-DD>
 updated: <YYYY-MM-DD>
-profile-version: <positive integer; omit until an implemented profile is defined>
-circuit-id: <canonical integration ID; omit until defined>
-
+profile-version: <positive integer; omit until a profile is defined>
+circuit-id: <canonical integration ID; use circuit-ids for a family>
 credential-source: <credential or trust source>
 circuit-language: <Noir | Circom | other | N/A>
 proof-system: <proof system or N/A>
-
 implementation-status: <None | Prototype | Experimental | PoC | Reference>
 security-review: <None | Internal | External>
-
 reference-implementation:
-  repository: <repository URL or TODO>
-  path: <path or TODO>
-  revision: <commit SHA or release tag or TODO>
+  repository: <repository URL>
+  path: <path>
+  revision: <commit SHA or immutable release>
 requires: []
 ---
 
@@ -29,111 +26,41 @@ requires: []
 
 ## Abstract
 
-State the credential, predicate, public result, and primary privacy property.
+Start with what a holder can prove and why an application would use it. Identify the authenticated credential and the information kept private.
 
-## Motivation
+## Credential and predicate
 
-Explain why the predicate is useful.
+Specify the credential encoding, issuer or other trust anchor, authenticated values, and exact predicate. Explain external observations or session verification at the point where they supply authenticity. Incorporate applicable shared specifications by link.
 
-## Scope
+For a circuit family, use circuit-ids in the metadata and describe each predicate or tier under this common credential model. For signer variants, explain their accepted paths and which choices are visible to a verifier.
 
-Define what this proposal specifies.
+## Public inputs
 
-## Non-goals
+| Offset | Field | Type | Fields | Meaning |
+|---:|---|---|---:|---|
+| 0 | example | Field | 1 | Replace with the actual input |
 
-List closely related properties that the proposal does not prove or standardize.
+Give the total flattened count and encoding. Publish a separate table for each distinct ABI. Explain policy commitments and how the consumer reproduces them.
 
-## Credential Source
+## Private inputs and nullifiers
 
-Identify the credential format, issuer or provider, and relevant protocol or contract.
+Identify the private credential, signatures, witnesses and bounds. Specify the nullifier derivation, context, duplicate semantics and relevant service visibility, or incorporate the shared nullifier specification.
 
-## Trust Model
+## Verification
 
-State every external entity, key, root, contract parameter, and cryptographic assumption the verifier must trust.
+State the proof checks and consumer comparisons needed to accept the requested predicate: trust anchors, policy values, request binding, time/date and duplicate policy. Put each condition here once, in actionable terms.
 
-If several signer variants implement the profile, distinguish their anchors and accepted paths. State whether a signer choice is public or private and what key rotation requires.
+## Compatibility and references
 
-## Statement / Predicate
+Identify the profile version, canonical IDs and verification artifacts. Link the preceding profile immutably and describe proof or nullifier migration where needed. Distinguish CIP profile versions from implementation release numbers and artifact rebuilds.
 
-Define the exact statement a valid proof establishes.
+Pin implementation sources and link fixtures, relevant acceptance/rejection tests, compiled ABI, VK and recorded deployments. Put environment-specific service settings and addresses in the reference appendix.
 
-## Public Inputs
-
-| Field | Type | Semantics |
-|---|---|---|
-| `example` | `Field` | Replace with the actual public input. |
-
-Include exact flattened offsets and total field count for the reference ABI. State array/BoundedVec serialization and scalar bounds.
-
-## Private Inputs
-
-| Field | Type | Semantics |
-|---|---|---|
-| `example` | `Field` | Replace with the actual private input. |
-
-## Nullifier and Domain Separation
-
-Specify the exact derivation, the role of scope or context, linkability across scopes, and any conditions required for duplicate detection. The consuming application decides how previously seen nullifiers are tracked or rejected unless storage is cryptographically required by the proposal.
-
-## Freshness and Revocation
-
-Describe what the circuit enforces and what remains an application or credential-source responsibility.
-
-Separate signed observations from direct state proofs, circuit time comparisons from verifier clock policy, and challenge binding from replay prevention.
-
-## Verification Logic
-
-Summarize the normative verification steps.
-
-## Conformance
-
-A conforming implementation MUST prove the statement and preserve the public/private input semantics defined by this CIP. A linked reference circuit is informative and is not normative unless explicitly stated otherwise.
-
-List required consumer comparisons separately from proof verification. Identify which shared profiles are incorporated normatively and which values are reference deployment choices.
-
-## Compatibility
-
-Pin any superseded profile text. Explain changes to statement, ABI, VK, verifier and nullifier; describe whether existing proofs and identity records can be reused or need migration. An unchanged canonical ID or input count does not establish compatibility.
-
-## Reference Implementation
-
-- **Repository:** <pinned repository URL>
-- **Path:** <circuit path>
-- **Revision:** <commit SHA or release tag>
-
-List each signer variant's package, compiled ABI, VK digest and proof/toolchain profile, or link a pinned artifact table.
-
-## Verifier Interface
-
-Describe proof encoding, public-input ordering, and the verifier call.
-
-## Reference Deployments
-
-| Network | Chain ID | Verifier | Source |
-|---|---:|---|---|
-| <network> | <chain ID> | `<address>` | <deployment record> |
-
-## Test Vectors
-
-Link reproducible vectors or state that none are published.
-
-## Security Considerations
-
-Describe cryptographic assumptions, issuer trust, verification policy, replay handling, linkability and input validation.
-
-Describe candidate-address/email testing and data visible to external provers or observation services, where applicable.
-
-## Profile Scope
-
-State supported formats, trust anchors and the division of credential-state and verification responsibilities.
-
-## Security Review
-
-State `None`, `Internal`, or `External`. Link evidence for an external review.
+A conforming implementation preserves the predicate, input semantics and consumer requirements above. Reference source organization and transport may differ unless explicitly specified.
 
 ## Attribution
 
-Credit prior work and implementation contributors where supported by repository history.
+Credit source implementations and preserve their license notices where applicable.
 
 ## License
 

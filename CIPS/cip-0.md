@@ -7,7 +7,7 @@ maintainer: ZKProofport (@zkproofport)
 status: Final
 category: Meta
 created: 2026-02-13
-updated: 2026-11-01
+updated: 2026-12-11
 implementation-status: None
 security-review: None
 ---
@@ -91,11 +91,11 @@ Each proposal should consider:
 - security considerations and profile boundaries;
 - security-review status, attribution, and license.
 
-Sections may be concise or marked not applicable. Record the current scope and any parameters still being defined.
+Lead with the supported capability. Combine related requirements into credential authentication and verification sections; incorporate shared rules by link rather than repeating them. Record the current scope and any parameters still being defined.
 
 ## Profile versions and signer variants
 
-A CIP with an implemented profile records `profile-version` and its canonical `circuit-id`. The profile version is separate from the CIP number, lifecycle status, SDK package version and circuit release tag. Increase it when the statement, trust model, public-input semantics or nullifier rules change incompatibly. An integration-preparation Draft may defer these fields until a concrete profile is specified.
+A CIP with an implemented profile records `profile-version` and its canonical `circuit-id`, or `circuit-ids` for a family of related predicates or tiers. Use one of these ID fields, not both. A family defines the shared credential model and each member's predicate, ABI and artifact. The profile version is separate from the CIP number, lifecycle status, SDK package version and circuit release tag. Increase it when the statement, trust model, public-input semantics or nullifier rules change incompatibly. A Draft may defer these fields until a concrete profile is specified.
 
 Preserve the previous profile through an immutable link or archived text and explain proof/verifier compatibility and nullifier migration. A canonical ID may remain unchanged across versions. Compatibility is determined by the profile version, signer variant and verification artifact. Existing CIPs being revised remain subject to their lifecycle's review requirements.
 

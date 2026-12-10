@@ -1,5 +1,9 @@
 # CIP Design Principles
 
+## Start with the capability
+
+Explain what a holder can prove and how an application uses the result. Follow with credential authentication, input encodings and acceptance steps. Describe each assumption once where it affects those steps; link shared specifications for common rules and keep service configuration in the reference appendix.
+
 ## Selective disclosure
 
 A credential proof should reveal only the information needed to evaluate its predicate. Public inputs must be listed explicitly, including policy lists, thresholds, provider identifiers, scopes, and nullifiers.
